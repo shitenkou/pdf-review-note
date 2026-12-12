@@ -90,8 +90,8 @@ input[type=text],input[type=search],input[type=number],select{padding:7px 10px;b
 #reader{display:flex;flex-direction:column;height:100%}
 #reader,#actionbar{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #reader input,#reader textarea{-webkit-user-select:text;user-select:text}
-#stage canvas{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;pointer-events:none}
-#eraserRing{position:absolute;border:2px solid #e5484d;border-radius:50%;pointer-events:none;transform:translate(-50%,-50%);background:rgba(229,72,77,.08)}
+.stage canvas{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;pointer-events:none}
+.ering{position:absolute;border:2px solid #e5484d;border-radius:50%;pointer-events:none;transform:translate(-50%,-50%);background:rgba(229,72,77,.08)}
 #topbar{display:flex;align-items:center;gap:6px;padding:6px 8px;background:var(--panel);border-bottom:1px solid var(--line);flex-wrap:wrap}
 #topbar .title{font-weight:600;font-size:14px;max-width:30vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #modes{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
@@ -101,28 +101,35 @@ input[type=text],input[type=search],input[type=number],select{padding:7px 10px;b
 .swatch.on{box-shadow:0 0 0 3px var(--ink)}
 #body{flex:1;display:flex;min-height:0}
 #viewer{flex:1;overflow:auto;position:relative;-webkit-overflow-scrolling:touch}
-#pagewrap{padding:14px;display:flex;justify-content:center;min-width:min-content}
-#stage{position:relative;background:#fff;box-shadow:0 1px 8px rgba(0,0,0,.18)}
-#stage canvas{display:block}
-#stage > *{position:absolute;left:0;top:0}
-#pdfc{position:relative!important}
-#hl,#masks,#stickies,#overlay{width:100%;height:100%}
-#hl{pointer-events:none}
+#pagewrap{padding:14px;display:flex;justify-content:center;align-items:flex-start;gap:8px;min-width:min-content}
+.stage{position:relative;background:#fff;box-shadow:0 1px 8px rgba(0,0,0,.18);flex:none}
+.spread .stage.act{box-shadow:0 0 0 2px var(--sel),0 1px 8px rgba(0,0,0,.18)}
+.stage canvas{display:block}
+.stage > *{position:absolute;left:0;top:0}
+.stage .pdfc{position:relative!important}
+.hl,.masks,.stickies,.ovl{width:100%;height:100%}
+.hl{pointer-events:none}
 .hlc{position:absolute;background:var(--hl);border-radius:2px}
 .hlc.found{background:rgba(245,158,11,.5)}
-#masks{pointer-events:none}
+.masks{pointer-events:none}
 .mask{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
 .mask .r{position:absolute;cursor:pointer;border-radius:3px;background:var(--c);border:2px solid var(--c)}
 .mask.open .r{background:transparent;border-style:solid}
 .mask.peek .r{background:transparent;border-style:dashed}
 .mask.sel .r{box-shadow:0 0 0 3px var(--sel)}
 .mask.flash .r{animation:flash 1s ease 2}
+.msvg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.mask polygon.r{fill:var(--c);stroke:var(--c);stroke-width:2;vector-effect:non-scaling-stroke;stroke-linejoin:round;background:none;border:none}
+.mask.open polygon.r{fill:transparent}
+.mask.peek polygon.r{fill:transparent;stroke-dasharray:5 4}
+.mask.sel polygon.r{stroke:var(--sel);stroke-width:4}
+.livec{pointer-events:none}
 @keyframes flash{50%{box-shadow:0 0 0 6px var(--sel)}}
-#overlay{touch-action:none}
-#overlay.pass{pointer-events:none}
-#overlay.pan{touch-action:pan-x pan-y}
-#draft{position:absolute;border:2px dashed var(--sel);background:rgba(245,158,11,.12);pointer-events:none}
-#stickies{pointer-events:none}
+.ovl{touch-action:none}
+.ovl.pass{pointer-events:none}
+.ovl.pan{touch-action:pan-x pan-y}
+.draft{position:absolute;border:2px dashed var(--sel);background:rgba(245,158,11,.12);pointer-events:none}
+.stickies{pointer-events:none}
 .sticky{position:absolute;pointer-events:auto;width:180px;background:var(--c);border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.2);font-size:13px}
 .sticky .h{display:flex;align-items:center;justify-content:space-between;padding:2px 6px;cursor:move;touch-action:none;font-size:12px;opacity:.8}
 .sticky .h button{border:none;background:rgba(0,0,0,.06);border-radius:6px;padding:0;margin-left:4px;font-size:16px;width:30px;height:28px}
@@ -150,6 +157,99 @@ dialog h2{font-size:16px;margin:0 0 10px}
 dialog p,dialog li{font-size:13px;line-height:1.7}
 dialog .row{display:flex;gap:8px;align-items:center;margin:8px 0;flex-wrap:wrap}
 code{background:#eef1f4;padding:0 4px;border-radius:4px}
+/* ---------- v3: tools, study sheet, page grid ---------- */
+#tools{display:flex;gap:4px;align-items:center}
+#tools button{position:relative;padding:6px 9px;font-size:16px;line-height:1.1}
+#tools button.on{background:var(--accent);color:#fff}
+.badge{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;border-radius:9px;background:var(--due);color:#fff;font-size:11px;line-height:18px;padding:0 4px;font-weight:700}
+#body{position:relative}
+#pagePill{position:absolute;left:10px;top:10px;z-index:5;background:rgba(36,50,63,.82);color:#fff;font-size:12px;padding:3px 10px;border-radius:999px;pointer-events:none;font-variant-numeric:tabular-nums}
+.mask.peek .r{background:transparent;background:color-mix(in srgb,var(--c) 16%,transparent);border-style:solid}
+.mask.peek polygon.r{fill:transparent;fill:color-mix(in srgb,var(--c) 16%,transparent);stroke-dasharray:none}
+.mask.ghost .r{background:transparent;border:1px dashed var(--c);opacity:.45}
+.mask.ghost polygon.r{fill:transparent;stroke-width:1;stroke-dasharray:4 4;opacity:.45}
+.mask.target .r{box-shadow:0 0 0 3px #fff,0 0 0 6px var(--sel)}
+.mask.target polygon.r{stroke:var(--sel);stroke-width:4}
+#sessBar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#sessBar .prog{height:6px;width:120px;background:var(--line);border-radius:3px;overflow:hidden}
+#sessBar .prog i{display:block;height:100%;background:var(--good)}
+dialog.sheet{width:min(520px,94vw);padding:0;overflow:hidden}
+dialog.sheet::backdrop,dialog.full::backdrop{background:rgba(15,23,32,.45)}
+.sheet .hd{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.sheet .hd h2{margin:0;flex:1;text-align:center;font-size:16px}
+.sheet .hd button{width:36px;height:36px;padding:0;border-radius:50%}
+.sheet .bd{padding:14px 16px 18px;max-height:min(76vh,680px);overflow:auto}
+.bignum{text-align:center;margin:10px 0 2px;font-size:46px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.bignum small{font-size:15px;font-weight:600;margin-left:4px}
+.bigsub{text-align:center;color:var(--sub);font-size:12px;margin-bottom:12px}
+.wide{display:block;width:100%;padding:12px;font-size:16px;font-weight:700;border-radius:12px;margin-top:8px}
+.group{background:#f6f8fa;border:1px solid var(--line);border-radius:12px;padding:4px 12px;margin:10px 0}
+.group .ln{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--line);flex-wrap:wrap;font-size:14px}
+.group .ln:last-child{border-bottom:none}
+.group .ln > span:first-child{flex:1;min-width:110px}
+.colpick{display:flex;gap:6px;flex-wrap:wrap}
+.colpick label{display:flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:999px;padding:3px 10px 3px 6px;background:#fff;font-size:13px}
+.colpick i{width:12px;height:12px;border-radius:50%;background:var(--c);display:inline-block}
+.goal{display:flex;align-items:center;gap:8px;font-size:13px;margin-top:8px}
+.goal .prog{flex:1;height:8px;background:var(--line);border-radius:4px;overflow:hidden}
+.goal .prog i{display:block;height:100%;background:var(--good)}
+button.link{border:none;background:none;color:var(--sub);text-decoration:underline;display:block;margin:10px auto 0;cursor:pointer}
+.stats3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;margin:4px 0 6px}
+.stats3 div{background:var(--bg);border-radius:12px;padding:10px 4px}
+.stats3 b{display:block;font-size:26px;font-variant-numeric:tabular-nums}.stats3 span{font-size:12px;color:var(--sub)}
+#statsSheet h3{font-size:13px;margin:16px 0 6px;color:var(--sub);font-weight:600}
+.bars{display:flex;align-items:flex-end;gap:3px;height:96px;border-bottom:1px solid var(--line)}
+.bars .b{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:10px;color:var(--sub);min-width:0}
+.bars .b i{display:block;width:100%;max-width:26px;background:var(--new);border-radius:4px 4px 0 0;min-height:1px}
+.bars .b.today i{background:var(--good)}.bars .b em{font-style:normal;white-space:nowrap}
+.bars + .axis{display:flex;gap:3px;font-size:10px;color:var(--sub)}.axis span{flex:1;text-align:center;min-width:0;overflow:hidden}
+.bookst{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:13px}
+.bookst .nm{width:34%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bookst .stk{flex:1;display:flex;height:12px;border-radius:6px;overflow:hidden;background:var(--line)}
+.bookst .stk i{display:block;height:100%}
+.bookst .num{width:44px;text-align:right;color:var(--sub);font-variant-numeric:tabular-nums}
+.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--sub);margin-top:4px}.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:3px;vertical-align:-1px}
+.stepper{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.stepper button{border:none;border-radius:0;padding:4px 12px}
+.switch{appearance:none;-webkit-appearance:none;width:44px;height:26px;border-radius:13px;background:var(--line);position:relative;margin:0;cursor:pointer;flex:none}
+.switch::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:left .15s}
+.switch:checked{background:var(--good)}
+.switch:checked::after{left:21px}
+dialog.full{width:100vw;height:100%;max-width:100vw;max-height:100%;margin:0;border-radius:0;padding:0;background:#1d2833;color:#fff}
+.full .hd{display:flex;align-items:center;gap:8px;padding:10px 14px calc(10px);padding-top:calc(10px + env(safe-area-inset-top))}
+.full .hd h2{flex:1;text-align:center;margin:0;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.full .hd button{background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.18)}
+.full .hd button.on{background:#fff;color:#1d2833}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:14px;padding:6px 14px 40px;overflow:auto;height:calc(100% - 60px - env(safe-area-inset-top))}
+.tile{position:relative;background:#2a3744;border-radius:6px;cursor:pointer;aspect-ratio:var(--ar,.72);overflow:hidden;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.tile img{width:100%;height:100%;object-fit:contain;display:block;background:#fff}
+.tile.cur{outline:3px solid var(--sel);outline-offset:2px}
+.tile .no{position:absolute;right:5px;bottom:4px;background:rgba(255,255,255,.92);color:#1d2833;font-size:12px;font-weight:700;border-radius:6px;padding:0 6px}
+.tile .bm{position:absolute;right:3px;top:2px;border:none;background:transparent;padding:2px 4px;font-size:18px;filter:grayscale(1) opacity(.45)}
+.tile .bm.on{filter:none}
+.tile .dots{position:absolute;left:4px;bottom:4px;display:flex;gap:3px}
+.tile .dots span{font-size:10px;color:#fff;border-radius:6px;padding:0 5px;background:var(--c);font-weight:700}
+.gridEmpty{color:#b9c4ce;text-align:center;padding:40px;grid-column:1/-1}
+/* v3 themes */
+:root{--bar:#24323f;--panel2:#f8fafb;--panel3:#f6f8fa}
+:root[data-theme=dark]{--bg:#0f141a;--panel:#18202a;--line:#2c3744;--ink:#e2e8ee;--sub:#93a1ae;--accent:#3b6fd8;--bar:#2a3644;--panel2:#141b23;--panel3:#141b23;color-scheme:dark}
+button,input[type=text],input[type=search],input[type=number],select,.colpick label{background:var(--panel)}
+button.pri,button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+#actionbar,#toast{background:var(--bar)}
+#actionbar button{color:#24323f}
+dialog{background:var(--panel);color:var(--ink)}
+#toolopts{background:var(--panel2)}.group{background:var(--panel3)}
+.sticky,.sticky textarea{color:#24323f}
+:root[data-theme=dark] .book .thumb{background-color:#e9ecef}
+:root[data-theme=dark] #notice{background:#3a3214;border-color:#6b5a1d}
+:root[data-theme=dark] .res b{background:#7a5b10}
+:root[data-mfill] .mask:not(.open):not(.peek):not(.ghost) div.r{background-color:var(--mfill);border-color:var(--c);border-width:3px}
+:root[data-mfill] .mask:not(.open):not(.peek):not(.ghost) polygon.r{fill:var(--mfill);stroke:var(--c);stroke-width:3}
+:root[data-stripe] .mask:not(.open):not(.peek):not(.ghost) div.r{background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.25) 0 3px,transparent 3px 9px)}
+.mask polygon.rs{fill:url(#mstripe);stroke:none;pointer-events:none}
+.mask.open polygon.rs,.mask.peek polygon.rs,.mask.ghost polygon.rs{display:none}
+#mfillPick .swatch{width:28px;height:28px}
+#mfillPick .swatch.status{background:conic-gradient(var(--due) 0 25%,var(--soon) 0 50%,var(--good) 0 75%,var(--new) 0)}
 @media (max-width:820px){
   #body{flex-direction:column}
   #side{width:auto;border-left:none;border-top:1px solid var(--line);max-height:34vh}
@@ -167,6 +267,7 @@ code{background:#eef1f4;padding:0 4px;border-radius:4px}
   <header>
     <h1>📚 PDF復習ノート</h1>
     <button id="addPdf" class="pri">＋ PDFを追加</button>
+    <button id="statsBtn">📊 統計</button>
     <button id="settingsBtn">⚙ 設定・同期</button>
   </header>
   <div id="notice" class="hide"></div>
@@ -196,23 +297,22 @@ code{background:#eef1f4;padding:0 4px;border-radius:4px}
       <button data-mode="study">🎯 学習</button>
       <button data-mode="trace">🖍 なぞる</button>
       <button data-mode="rect">▭ 四角</button>
+      <button data-mode="lasso">➰ 投げ縄</button>
       <button data-mode="pen">✒ ペン</button>
       <button data-mode="sticky">🗒 付箋</button>
+    </div>
+    <div id="tools">
+      <button id="studyBtn" title="学習メニュー">🎓<span class="badge hide" id="dueBadge"></span></button>
+      <button id="eyeBtn" title="マスクを全部透かす（もう一度押すと戻る）">👁</button>
+      <button id="gridBtn" title="ページ一覧">▦</button>
+      <button id="bmBtn" title="このページにしおり">🔖</button>
     </div>
   </div>
   <div id="toolopts"></div>
   <div id="body">
+    <div id="pagePill" class="hide"></div>
     <div id="viewer">
-      <div id="pagewrap">
-        <div id="stage">
-          <canvas id="pdfc"></canvas>
-          <canvas id="inkc"></canvas>
-          <div id="hl"></div>
-          <div id="masks"></div>
-          <div id="overlay"><div id="draft" class="hide"></div><div id="eraserRing" class="hide"></div></div>
-          <div id="stickies"></div>
-        </div>
-      </div>
+      <div id="pagewrap"></div>
     </div>
     <aside id="side">
       <div style="display:flex;gap:6px">
@@ -227,6 +327,56 @@ code{background:#eef1f4;padding:0 4px;border-radius:4px}
 </section>
 
 <div id="actionbar" class="hide"></div>
+
+<dialog id="studySheet" class="sheet">
+  <div class="hd"><button id="ssBack" class="hide" title="もどる">‹</button><h2 id="ssTitle">学習</h2><button id="ssClose" title="閉じる">×</button></div>
+  <div class="bd" id="ssMain">
+    <div class="bignum"><span id="ssCount">0</span><small>個</small></div>
+    <div class="bigsub" id="ssWhat"></div>
+    <button id="ssStart" class="pri wide">▶ 開始</button>
+    <button id="ssCustom" class="wide">条件を選んで学ぶ</button>
+    <div class="goal"><span>今日</span><div class="prog"><i id="ssGoalBar"></i></div><span id="ssGoalTxt"></span></div>
+    <div class="goal sub" id="ssBook"></div>
+    <button id="ssStats" class="link">📊 統計を見る</button>
+  </div>
+  <div class="bd hide" id="ssOpts">
+    <div class="group">
+      <div class="ln"><span>復習する色</span><div class="colpick" id="ssCols"></div></div>
+      <div class="ln"><span>範囲</span><select id="ssRange"><option value="all">この本ぜんぶ</option><option value="page">このページだけ</option><option value="pages">ページを指定</option><option value="bm">しおりのページ</option></select>
+        <span id="ssPages" class="hide"><input type="number" id="ssFrom" min="1" style="width:64px"> 〜 <input type="number" id="ssTo" min="1" style="width:64px"></span></div>
+      <div class="ln"><span>並び順</span><select id="ssOrder"><option value="page">ページ順</option><option value="urgent">忘れていそうな順</option><option value="random">ランダム</option></select></div>
+      <div class="ln"><span>1回の数（0＝ぜんぶ）</span><input type="number" id="ssLimit" min="0" style="width:70px"></div>
+      <div class="ln"><span>対象外のマスクは透明にする</span><input type="checkbox" class="switch" id="ssGhost"></div>
+    </div>
+    <div class="bignum" style="font-size:34px"><span id="ssCount2">0</span><small>個</small></div>
+    <button id="ssStart2" class="pri wide">▶ この条件で始める</button>
+    <p class="sub">ここで選んだ条件は覚えておき、次の「開始」でも使います。</p>
+  </div>
+</dialog>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><pattern id="mstripe" patternUnits="userSpaceOnUse" width=".02" height=".02" patternTransform="rotate(45)"><rect width=".008" height=".02" fill="rgba(255,255,255,.25)"/></pattern></defs></svg>
+<dialog id="statsSheet" class="sheet">
+  <div class="hd"><span></span><h2>統計</h2><button id="stClose" title="閉じる">×</button></div>
+  <div class="bd">
+    <div class="stats3">
+      <div><b id="stToday">0</b><span>今日</span></div>
+      <div><b id="stStreak">0</b><span>連続日数</span></div>
+      <div><b id="stRate">-</b><span>今日の正解率</span></div>
+    </div>
+    <div class="goal"><span>今日の目標</span><div class="prog"><i id="stGoalBar"></i></div><span id="stGoalTxt"></span>
+      <span class="stepper"><button id="stGoalMinus">－</button><button id="stGoalPlus">＋</button></span></div>
+    <h3>この2週間に答えた数</h3>
+    <div class="bars" id="stDays"></div>
+    <h3>これから7日の復習予定</h3>
+    <div class="bars" id="stAhead"></div>
+    <h3>マスクの状態</h3>
+    <div id="stBooks"></div>
+  </div>
+</dialog>
+<dialog id="pagesSheet" class="full">
+  <div class="hd"><button id="pgAll" class="on">すべて</button><button id="pgBm">🔖 しおり</button><h2 id="pgTitle"></h2><button id="pgClose" title="閉じる">×</button></div>
+  <div id="grid"></div>
+</dialog>
 <div id="toast" class="hide"></div>
 
 <dialog id="settings">
@@ -255,9 +405,23 @@ code{background:#eef1f4;padding:0 4px;border-radius:4px}
   <p class="sub">別の端末に移すときも、これで書き出して読み込みます。</p>
   <hr>
   <div class="row"><label><input type="checkbox" id="penOnlyChk"> ペンで書くときは指でスクロール（タブレット＋ペン用）</label></div>
+  <div class="row">ページの表示 <select id="layoutSel"><option value="single">1ページずつ</option><option value="spread">見開き（2ページ）</option><option value="auto">横向きのときだけ見開き</option></select></div>
+  <div class="row">見開きの向き <select id="bindSel"><option value="left">左から右へ（横書きの本）</option><option value="right">右から左へ（縦書きの本）</option></select></div>
+  <div class="row"><label><input type="checkbox" id="coverChk"> 1ページ目（表紙）は1枚だけで表示する</label></div>
+  <div class="row"><label><input type="checkbox" id="pageNoChk"> ページ番号をいつも表示する</label></div>
+  <div class="row">毎日の目標 <input type="number" id="goalIn" min="1" style="width:80px"> 件</div>
+  <hr>
+  <p><b>見た目</b></p>
+  <div class="row">画面の色 <select id="themeSel"><option value="auto">端末に合わせる</option><option value="light">明るい</option><option value="dark">暗い</option></select></div>
+  <div class="row">マスクの色 <span id="mfillPick" style="display:flex;gap:8px"></span></div>
+  <div class="row"><label><input type="checkbox" id="stripeChk"> 隠しているマスクに斜線をつける</label></div>
+  <p class="sub">「状態の色」以外を選ぶと、マスクはその色でぬりつぶし、ふちの色で復習の状態（赤・黄・緑・青）がわかります。</p>
   <div class="row" style="justify-content:flex-end"><button id="closeSettings">閉じる</button></div>
 </dialog>
 
+<script>/* perfect-freehand 1.2.2 (MIT, Steve Ruiz) */(function(){var exports={};var pe=Object.defineProperty;var ge=e=>pe(e,"__esModule",{value:!0});var de=(e,t)=>{ge(e);for(var s in t)pe(e,s,{get:t[s],enumerable:!0})};de(exports,{default:()=>ve,getStroke:()=>ne,getStrokeOutlinePoints:()=>te,getStrokePoints:()=>re});function $(e,t,s,x=h=>h){return e*x(.5-t*(.5-s))}function ce(e){return[-e[0],-e[1]]}function l(e,t){return[e[0]+t[0],e[1]+t[1]]}function a(e,t){return[e[0]-t[0],e[1]-t[1]]}function b(e,t){return[e[0]*t,e[1]*t]}function xe(e,t){return[e[0]/t,e[1]/t]}function R(e){return[e[1],-e[0]]}function B(e,t){return e[0]*t[0]+e[1]*t[1]}function me(e,t){return e[0]===t[0]&&e[1]===t[1]}function Se(e){return Math.hypot(e[0],e[1])}function Pe(e){return e[0]*e[0]+e[1]*e[1]}function A(e,t){return Pe(a(e,t))}function G(e){return xe(e,Se(e))}function ae(e,t){return Math.hypot(e[1]-t[1],e[0]-t[0])}function L(e,t,s){let x=Math.sin(s),h=Math.cos(s),y=e[0]-t[0],n=e[1]-t[1],f=y*h-n*x,d=y*x+n*h;return[f+t[0],d+t[1]]}function K(e,t,s){return l(e,b(a(t,e),s))}function ee(e,t,s){return l(e,b(t,s))}var{min:C,PI:ke}=Math,le=.275,V=ke+1e-4;function te(e,t={}){let{size:s=16,smoothing:x=.5,thinning:h=.5,simulatePressure:y=!0,easing:n=r=>r,start:f={},end:d={},last:D=!1}=t,{cap:S=!0,easing:j=r=>r*(2-r)}=f,{cap:q=!0,easing:c=r=>--r*r*r+1}=d;if(e.length===0||s<=0)return[];let p=e[e.length-1].runningLength,g=f.taper===!1?0:f.taper===!0?Math.max(s,p):f.taper,T=d.taper===!1?0:d.taper===!0?Math.max(s,p):d.taper,oe=Math.pow(s*x,2),_=[],M=[],H=e.slice(0,10).reduce((r,i)=>{let o=i.pressure;if(y){let u=C(1,i.distance/s),W=C(1,1-u);o=C(1,r+(W-r)*(u*le))}return(r+o)/2},e[0].pressure),m=$(s,h,e[e.length-1].pressure,n),U,X=e[0].vector,z=e[0].point,F=z,O=z,E=F,J=!1;for(let r=0;r<e.length;r++){let{pressure:i}=e[r],{point:o,vector:u,distance:W,runningLength:I}=e[r];if(r<e.length-1&&p-I<3)continue;if(h){if(y){let v=C(1,W/s),Z=C(1,1-v);i=C(1,H+(Z-H)*(v*le))}m=$(s,h,i,n)}else m=s/2;U===void 0&&(U=m);let fe=I<g?j(I/g):1,be=p-I<T?c((p-I)/T):1;m=Math.max(.01,m*Math.min(fe,be));let se=(r<e.length-1?e[r+1]:e[r]).vector,Y=r<e.length-1?B(u,se):1,he=B(u,X)<0&&!J,ue=Y!==null&&Y<0;if(he||ue){let v=b(R(X),m);for(let Z=1/13,w=0;w<=1;w+=Z)O=L(a(o,v),o,V*w),_.push(O),E=L(l(o,v),o,V*-w),M.push(E);z=O,F=E,ue&&(J=!0);continue}if(J=!1,r===e.length-1){let v=b(R(u),m);_.push(a(o,v)),M.push(l(o,v));continue}let ie=b(R(K(se,u,Y)),m);O=a(o,ie),(r<=1||A(z,O)>oe)&&(_.push(O),z=O),E=l(o,ie),(r<=1||A(F,E)>oe)&&(M.push(E),F=E),H=i,X=u}let P=e[0].point.slice(0,2),k=e.length>1?e[e.length-1].point.slice(0,2):l(e[0].point,[1,1]),Q=[],N=[];if(e.length===1){if(!(g||T)||D){let r=ee(P,G(R(a(P,k))),-(U||m)),i=[];for(let o=1/13,u=o;u<=1;u+=o)i.push(L(r,P,V*2*u));return i}}else{if(!(g||T&&e.length===1))if(S)for(let i=1/13,o=i;o<=1;o+=i){let u=L(M[0],P,V*o);Q.push(u)}else{let i=a(_[0],M[0]),o=b(i,.5),u=b(i,.51);Q.push(a(P,o),a(P,u),l(P,u),l(P,o))}let r=R(ce(e[e.length-1].vector));if(T||g&&e.length===1)N.push(k);else if(q){let i=ee(k,r,m);for(let o=1/29,u=o;u<1;u+=o)N.push(L(i,k,V*3*u))}else N.push(l(k,b(r,m)),l(k,b(r,m*.99)),a(k,b(r,m*.99)),a(k,b(r,m)))}return _.concat(N,M.reverse(),Q)}function re(e,t={}){var q;let{streamline:s=.5,size:x=16,last:h=!1}=t;if(e.length===0)return[];let y=.15+(1-s)*.85,n=Array.isArray(e[0])?e:e.map(({x:c,y:p,pressure:g=.5})=>[c,p,g]);if(n.length===2){let c=n[1];n=n.slice(0,-1);for(let p=1;p<5;p++)n.push(K(n[0],c,p/4))}n.length===1&&(n=[...n,[...l(n[0],[1,1]),...n[0].slice(2)]]);let f=[{point:[n[0][0],n[0][1]],pressure:n[0][2]>=0?n[0][2]:.25,vector:[1,1],distance:0,runningLength:0}],d=!1,D=0,S=f[0],j=n.length-1;for(let c=1;c<n.length;c++){let p=h&&c===j?n[c].slice(0,2):K(S.point,n[c],y);if(me(S.point,p))continue;let g=ae(p,S.point);if(D+=g,c<j&&!d){if(D<x)continue;d=!0}S={point:p,pressure:n[c][2]>=0?n[c][2]:.5,vector:G(a(S.point,p)),distance:g,runningLength:D},f.push(S)}return f[0].vector=((q=f[1])==null?void 0:q.vector)||[0,0],f}function ne(e,t={}){return te(re(e,t),t)}var ve=ne;
+
+window.PF=exports;})();</script>
 <script>
 "use strict";
 /* ======================================================================
@@ -284,12 +448,13 @@ const DAY = 864e5;
 let db;
 function openDB() {
   return new Promise((res, rej) => {
-    const r = indexedDB.open("pdf-review-note-v2", 2);
+    const r = indexedDB.open("pdf-review-note-v2", 3);
     r.onupgradeneeded = () => {
       const d = r.result, have = [...d.objectStoreNames];
       if (!have.includes("files")) d.createObjectStore("files");                    // docId -> ArrayBuffer
       if (!have.includes("docs")) d.createObjectStore("docs", { keyPath: "id" });   // doc info + all notes for that doc
       if (!have.includes("outbox")) d.createObjectStore("outbox", { keyPath: "id" }); // operations waiting for Anki
+      if (!have.includes("chars")) d.createObjectStore("chars");                     // "docId:page" -> text boxes (kept apart so saving stays light)
     };
     r.onsuccess = () => { db = r.result; res(); };
     r.onerror = () => rej(r.error);
@@ -302,17 +467,46 @@ function tx(store, mode, fn) {
   });
 }
 const getAllDocs = () => tx("docs", "readonly", s => s.getAll());
-const putDoc = d => tx("docs", "readwrite", s => s.put(d));
+// text boxes live in their own store; the doc record stays small and quick to save
+function stripChars(d) {
+  if (!d.pageData) return d;
+  const pageData = {};
+  for (const [k, v] of Object.entries(d.pageData)) { const { chars, ...rest } = v; pageData[k] = rest; }
+  return Object.assign({}, d, { pageData });
+}
+const putDoc = d => tx("docs", "readwrite", s => s.put(stripChars(d)));
+const getChars = (id, p) => tx("chars", "readonly", s => s.get(id + ":" + p));
+const putChars = (id, p, ch) => tx("chars", "readwrite", s => s.put(ch, id + ":" + p));
+async function charsOfDoc(id) {
+  const out = {};
+  await tx("chars", "readonly", s => { const r = s.openCursor(IDBKeyRange.bound(id + ":", id + ":\uffff")); r.onsuccess = () => { const c = r.result; if (c) { out[c.key] = c.value; c.continue(); } }; return null; });
+  return out;
+}
 const getFile = id => tx("files", "readonly", s => s.get(id));
 const putFile = (id, buf) => tx("files", "readwrite", s => s.put(buf, id));
 const getOutbox = () => tx("outbox", "readonly", s => s.getAll());
 const putOutbox = ops => tx("outbox", "readwrite", s => { ops.forEach(o => s.put(o)); });
 const dropOutbox = ids => tx("outbox", "readwrite", s => { ids.forEach(i => s.delete(i)); });
-const delDoc = id => Promise.all([tx("docs", "readwrite", s => s.delete(id)), tx("files", "readwrite", s => s.delete(id))]);
+const delDoc = id => Promise.all([tx("docs", "readwrite", s => s.delete(id)), tx("files", "readwrite", s => s.delete(id)),
+  tx("chars", "readwrite", s => s.delete(IDBKeyRange.bound(id + ":", id + ":\uffff")))]);
 
-const settings = Object.assign({ deck: "PDF復習ノート", lastBackup: 0, penOnly: false, ankiDeleted: [], relayUrl: "", syncCode: "", relayDeleted: [] },
+const settings = Object.assign({ deck: "PDF復習ノート", lastBackup: 0, penOnly: false, ankiDeleted: [], relayUrl: "", syncCode: "", relayDeleted: [],
+  showPageNo: true, dailyGoal: 30, layout: "single", binding: "left", coverAlone: true, theme: "auto", maskFill: "status", maskStripe: false },
   JSON.parse(localStorage.getItem("prn2_settings") || "{}"));
+settings.studyOpts = Object.assign({ cols: ["due", "new"], range: "all", from: 1, to: 0, order: "page", limit: 0, ghost: false }, settings.studyOpts || {});
 const saveSettings = () => localStorage.setItem("prn2_settings", JSON.stringify(settings));
+const MASK_FILLS = [["status", "状態の色", ""], ["green", "深い緑", "#2f5d50"], ["navy", "紺", "#283e66"], ["gray", "灰色", "#4b5563"], ["brown", "こげ茶", "#6b4423"]];
+const darkMQ = window.matchMedia ? matchMedia("(prefers-color-scheme: dark)") : null;
+function applyLook() {
+  const r = document.documentElement, t = settings.theme || "auto";
+  r.dataset.theme = t === "dark" || (t === "auto" && darkMQ && darkMQ.matches) ? "dark" : "light";
+  const f = MASK_FILLS.find(x => x[0] === settings.maskFill);
+  if (f && f[2]) { r.dataset.mfill = f[0]; r.style.setProperty("--mfill", f[2]); } else { delete r.dataset.mfill; r.style.removeProperty("--mfill"); }
+  if (settings.maskStripe) r.dataset.stripe = "1"; else delete r.dataset.stripe;
+  const mc = document.querySelector('meta[name="theme-color"]'); if (mc) mc.content = r.dataset.theme === "dark" ? "#0f141a" : "#24323f";
+}
+applyLook();
+if (darkMQ && darkMQ.addEventListener) darkMQ.addEventListener("change", applyLook);
 
 function newId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
 function toast(msg, ms) {
@@ -371,6 +565,7 @@ function statusOf(m, now) {
 /* ---------------- shelf ---------------- */
 let docs = [];
 async function showShelf() {
+  sess = null; peekAll = false; $("eyeBtn").classList.remove("on");
   await saveCurrent();
   cur = null; pdf = null;
   $("reader").classList.add("hide"); $("shelf").classList.remove("hide"); $("actionbar").classList.add("hide");
@@ -455,14 +650,17 @@ function pd(p) {   // per-page data
   p = p || page;
   return cur.pageData[p] || (cur.pageData[p] = { chars: null, ocr: false, strokes: [], stickies: [] });
 }
-function touch() { dirty = true; clearTimeout(touch.t); touch.t = setTimeout(saveCurrent, 800); }
+// Save a little after the last change, never in the middle of a stroke.
+function touch() { dirty = true; clearTimeout(touch.t); touch.t = setTimeout(function later() { if (st) touch.t = setTimeout(later, 1500); else saveCurrent(); }, 2000); }
 async function saveCurrent() { if (cur && dirty) { dirty = false; await putDoc(cur); } }
 
 async function openDoc(id) {
   cur = (await getAllDocs()).find(d => d.id === id);
   const buf = await getFile(id);
   if (!cur || !buf) { toast("PDFが見つかりませんでした"); return; }
-  cur.pageData = cur.pageData || {}; cur.masks = cur.masks || [];
+  cur.pageData = cur.pageData || {}; cur.masks = cur.masks || []; cur.bookmarks = cur.bookmarks || [];
+  sess = null; thumbs.clear(); pageAR = 0;
+  for (const [p, d] of Object.entries(cur.pageData)) if (d.chars) { await putChars(cur.id, p, d.chars); dirty = true; }
   pdf = await pdfjsLib.getDocument({ data: buf.slice(0) }).promise;
   cur.pages = pdf.numPages; cur.opened = Date.now(); touch();
   $("docTitle").textContent = cur.name; $("pageCount").textContent = pdf.numPages;
@@ -473,33 +671,101 @@ async function openDoc(id) {
   await render();
 }
 
-let renderTask = null, vpW = 0, vpH = 0;
+/* ---------- page stages (one, or two side by side for a spread) ---------- */
+let vpW = 0, vpH = 0, renderGen = 0;
+const stages = []; let L = null;          // L = the active stage (its page is `page`)
+function makeStage(i) {
+  const el = document.createElement("div"); el.className = "stage"; el.dataset.i = i;
+  el.innerHTML = '<canvas class="pdfc"></canvas><canvas class="inkc"></canvas><canvas class="livec"></canvas><div class="hl"></div><div class="masks"></div>' +
+    '<div class="ovl"><div class="draft hide"></div><div class="ering hide"></div></div><div class="stickies"></div>';
+  const q = c => el.querySelector("." + c);
+  const S = { i, el, page: 0, w: 0, h: 0, pdfc: q("pdfc"), inkc: q("inkc"), livec: q("livec"), hl: q("hl"), masks: q("masks"), overlay: q("ovl"), draft: q("draft"), ring: q("ering"), stickies: q("stickies"), task: null };
+  if (i === 0) { el.id = "stage"; for (const k of ["pdfc", "inkc", "livec", "hl", "masks", "stickies"]) S[k].id = k; S.overlay.id = "overlay"; S.draft.id = "draft"; S.ring.id = "eraserRing"; }
+  S.overlay.classList.toggle("pass", mode === "study");
+  return S;
+}
+stages.push(makeStage(0), makeStage(1)); L = stages[0];
+function useStage(S) { L = S; page = S.page; vpW = S.w; vpH = S.h; }
+function stageOf(p) { return stages.find(S => S.el.isConnected && S.page === p); }
+function eachStage(fn) { const k = [L, page, vpW, vpH]; for (const S of stages) if (S.el.isConnected && S.page) { useStage(S); fn(S); } [L, page, vpW, vpH] = k; }
+// spread layout: which pages share a view
+function spreadOn() {
+  const v = settings.layout;
+  if (v === "spread") return true;
+  if (v === "auto") { const vw = $("viewer"); return vw.clientWidth > vw.clientHeight * 1.05 && vw.clientWidth >= 700; }
+  return false;
+}
+function spreadOf(p) {
+  if (!spreadOn() || pdf.numPages < 2) return [p];
+  const off = settings.coverAlone ? 1 : 0;           // page 1 stands alone like a book cover
+  if (off && p === 1) return [1];
+  const first = off ? (p % 2 === 0 ? p : p - 1) : (p % 2 === 1 ? p : p - 1);
+  return [first, first + 1].filter(x => x >= 1 && x <= pdf.numPages);
+}
+async function goPage(p) {
+  const S = stageOf(p);
+  if (S && S !== L) { activate(S); return; }
+  if (!S) { page = p; await render(); }
+}
+// make another visible page the one you work on (side panel, tools, keys)
+function activate(S) {
+  if (!S || S === L) return;
+  if (st) return;
+  tracePick.clear(); openMask = null; hideBar();
+  const old = L; useStage(S); if (old) { old.hl.innerHTML = ""; }
+  stages.forEach(x => x.el.classList.toggle("act", x === L));
+  cur.lastPage = page; $("pageIn").value = page; touch(); drawPill();
+  drawHL(); drawMasks(); drawSide(); drawToolopts();
+}
 async function render() {
   if (!pdf) return;
+  const gen = ++renderGen;
   tracePick.clear(); openMask = null; hideBar();
-  const pg = await pdf.getPage(page);
-  const base = pg.getViewport({ scale: 1 });
-  const avail = Math.max(280, $("viewer").clientWidth - 28);
-  const scale = Math.min(avail / base.width, 2.5) * zoom;
-  const vp = pg.getViewport({ scale }); vpW = vp.width; vpH = vp.height;
+  const pages = spreadOf(page), rtl = settings.binding === "right";
+  const order = rtl ? pages.slice().reverse() : pages;
+  while (stages.length < 2) stages.push(makeStage(stages.length));
+  const wrap = $("pagewrap"); wrap.classList.toggle("spread", pages.length > 1);
+  const want = order.map((p, k) => stages[k]);
+  [...wrap.children].forEach(c => { if (!want.some(S => S.el === c)) c.remove(); });
+  want.forEach(S => wrap.appendChild(S.el));
+  // size: fit the width (each page gets half in a spread); in a spread also fit the height
+  const pgs = await Promise.all(order.map(p => pdf.getPage(p)));
+  if (gen !== renderGen) return;
+  const bases = pgs.map(pg => pg.getViewport({ scale: 1 }));
+  const vw = $("viewer"), availW = Math.max(280, vw.clientWidth - 28 - (order.length - 1) * 8);
+  const wsum = bases.reduce((a, b) => a + b.width, 0), hmax = Math.max(...bases.map(b => b.height));
+  let scale = Math.min(availW / wsum, 2.5);
+  if (order.length > 1) scale = Math.min(scale, Math.max(200, vw.clientHeight - 28) / hmax);
+  scale *= zoom;
   const dpr = Math.min(window.devicePixelRatio || 1, 3);
-  for (const c of [$("pdfc"), $("inkc")]) {
-    c.width = Math.floor(vp.width * dpr); c.height = Math.floor(vp.height * dpr);
-    c.style.width = vp.width + "px"; c.style.height = vp.height + "px";
-  }
-  $("stage").style.width = vp.width + "px"; $("stage").style.height = vp.height + "px";
-  if (renderTask) try { renderTask.cancel(); } catch {}
-  renderTask = pg.render({ canvasContext: $("pdfc").getContext("2d"), viewport: vp, transform: [dpr, 0, 0, dpr, 0, 0] });
-  try { await renderTask.promise; } catch (e) { if (e && e.name === "RenderingCancelledException") return; throw e; }
-  $("pageIn").value = page; cur.lastPage = page; touch();
-  await ensureChars(page);
-  drawInk(); drawHL(); drawMasks(); drawStickies(); drawSide(); drawToolopts();
+  await Promise.all(order.map(async (p, k) => {
+    const S = want[k], pg = pgs[k], vp = pg.getViewport({ scale });
+    S.page = p; S.w = vp.width; S.h = vp.height;
+    for (const c of [S.pdfc, S.inkc, S.livec]) {
+      c.width = Math.floor(vp.width * dpr); c.height = Math.floor(vp.height * dpr);
+      c.style.width = vp.width + "px"; c.style.height = vp.height + "px";
+    }
+    S.el.style.width = vp.width + "px"; S.el.style.height = vp.height + "px";
+    if (S.task) try { S.task.cancel(); } catch {}
+    S.task = pg.render({ canvasContext: S.pdfc.getContext("2d"), viewport: vp, transform: [dpr, 0, 0, dpr, 0, 0] });
+    try { await S.task.promise; } catch (e) { if (e && e.name === "RenderingCancelledException") return; throw e; }
+    await ensureChars(p);
+  }));
+  if (gen !== renderGen) return;
+  stages.forEach(S => { if (!S.el.isConnected) S.page = 0; });
+  useStage(stageOf(page) || want[0]);
+  stages.forEach(x => x.el.classList.toggle("act", x === L));
+  $("pageIn").value = page; cur.lastPage = page; touch(); drawPill();
+  eachStage(() => { drawInk(); drawStickies(); });
+  drawHL(); drawMasks(); drawSide(); drawToolopts();
 }
 
 /* ---------- text boxes (from the PDF's text, or from OCR) ---------- */
 async function ensureChars(p) {
   const d = pd(p);
   if (d.chars) return d.chars;
+  const saved = await getChars(cur.id, p);
+  if (saved) { d.chars = saved; return saved; }
   const pg = await pdf.getPage(p); const vp = pg.getViewport({ scale: 1 });
   const tc = await pg.getTextContent();
   const out = [];
@@ -517,7 +783,7 @@ async function ensureChars(p) {
       chars.forEach((ch, i) => { if (ch.trim()) out.push([ch, (t[4] + i * w) / vp.width, (t[5] - fh * 0.88) / vp.height, w / vp.width, fh / vp.height]); });
     }
   }
-  d.chars = out; touch(); return out;
+  d.chars = out; await putChars(cur.id, p, out); return out;
 }
 function pageText(p) { const d = cur.pageData[p]; return d && d.chars ? d.chars.map(c => c[0]).join("") : ""; }
 
@@ -551,48 +817,67 @@ async function ocrPage(p, label) {
       chars.forEach((ch, i) => out.push([ch, (bb.x0 + i * cw) / c.width, bb.y0 / c.height, cw / c.width, (bb.y1 - bb.y0) / c.height]));
     }
   }
-  const d = pd(p); d.chars = out; d.ocr = true; touch();
+  const d = pd(p); d.chars = out; d.ocr = true; await putChars(cur.id, p, out); touch();
   $("toast").classList.add("hide");
   return out.length;
 }
+let ocrRunning = false;
 async function ocrAll() {
+  if (ocrRunning) { toast("読み取り中です…"); return; }
+  const docId = cur.id; let todo = [];
+  for (let p = 1; p <= pdf.numPages; p++) { const ch = await ensureChars(p); if (!ch.length || !pd(p).ocr && ch.length < 5) todo.push(p); }
+  if (!todo.length) {
+    if (!confirm("どのページにも文字があります。全ページを読み取り直しますか？（画像の上に文字が書かれたPDFなど）")) return;
+    todo = Array.from({ length: pdf.numPages }, (_, k) => k + 1);
+  }
+  ocrRunning = true;
   try {
-    for (let p = 1; p <= pdf.numPages; p++) {
-      const ch = await ensureChars(p);
-      if (!ch.length) await ocrPage(p, "[" + p + "/" + pdf.numPages + "] ");
+    for (let i = 0; i < todo.length; i++) {
+      if (!cur || cur.id !== docId) break;            // left this PDF
+      await ocrPage(todo[i], "全ページ読み取り " + (i + 1) + "/" + todo.length + "：");
+      if (todo[i] === page) { drawHL(); drawToolopts(); }
     }
-    toast("全ページの読み取りが終わりました"); drawHL(); drawToolopts();
+    toast("全ページの読み取りが終わりました（" + todo.length + "ページ）。検索・なぞるが使えます", 4000);
+    if (cur) { drawHL(); drawToolopts(); }
   } catch (e) { toast(e.message, 5000); }
+  finally { ocrRunning = false; }
 }
 
 /* ---------- modes & tool options ---------- */
 function setMode(m) {
+  if (m !== "study" && sess) sess = null;
   mode = m; tracePick.clear(); openMask = null; hideBar();
   document.querySelectorAll("#modes button").forEach(b => b.classList.toggle("on", b.dataset.mode === m));
-  const ov = $("overlay");
-  ov.classList.toggle("pass", m === "study");
-  ov.classList.toggle("pan", m === "pen" && settings.penOnly);
-  ov.style.cursor = m === "sticky" ? "copy" : m === "pen" ? "crosshair" : "crosshair";
+  for (const S of stages) { S.overlay.classList.toggle("pass", m === "study"); S.overlay.style.cursor = m === "sticky" ? "copy" : "crosshair"; }
   if (pdf) { drawHL(); drawMasks(); drawToolopts(); }
 }
 function drawToolopts() {
   const o = $("toolopts"); const d = pd(); const noText = d.chars && !d.chars.length;
   const now = Date.now(); const due = cur.masks.filter(m => statusOf(m, now).k === "due").length;
-  if (mode === "study") {
-    o.innerHTML = '<span>マスクをタップして思い出す → ○△×</span>' +
-      '<button id="nextDue" class="pri">次の復習へ（' + due + "）</button>" +
-      '<label><input type="checkbox" id="peekChk"> 透かす</label>' +
+  updateBadge();
+  if (mode === "study" && sess) {
+    const n = sess.q.length, i = Math.min(sess.i, n);
+    o.innerHTML = '<div id="sessBar"><b>学習中</b><span>' + Math.min(i + 1, n) + " / " + n + '</span><div class="prog"><i style="width:' + Math.round(i / n * 100) + '%"></i></div>' +
+      '<span class="sub">光っているマスクをタップ → ○△×</span><button id="sessSkip">とばす</button><button id="sessStop">やめる</button></div>';
+    $("sessSkip").onclick = () => { if (!sess) return; sess.i++; openMask = null; hideBar(); sessGo(); };
+    $("sessStop").onclick = () => endSession(true);
+  } else if (mode === "study") {
+    o.innerHTML = '<button id="openStudy" class="pri">🎓 学習を始める</button><span>マスクをタップして思い出す → ○△×</span>' +
+      '<button id="nextDue">次の復習へ（' + due + "）</button>" +
       '<label><input type="checkbox" id="hideSt"' + (cur.hideStickies ? " checked" : "") + "> 付箋を隠す</label>";
+    $("openStudy").onclick = openStudySheet;
     $("nextDue").onclick = gotoNextDue;
-    $("peekChk").onchange = drawMasks;
     $("hideSt").onchange = e => { cur.hideStickies = e.target.checked; touch(); drawStickies(); };
-  } else if (mode === "trace") {
-    o.innerHTML = noText
-      ? '<span>このページは画像なので文字が選べません。</span><button id="ocr1" class="pri">このページを読み取る（OCR）</button><button id="ocrA">全ページ</button>'
-      : '<span>覚えたい文字を指やペンでなぞる（何回かに分けてもOK）</span>' + (d.ocr ? '<span class="sub">（OCR済み）</span>' : "");
-    if (noText) { $("ocr1").onclick = () => ocrPage(page).then(() => { drawHL(); drawToolopts(); }).catch(e => toast(e.message, 5000)); $("ocrA").onclick = ocrAll; }
-  } else if (mode === "rect") {
-    o.innerHTML = "<span>図や表など、隠したい範囲をドラッグで囲む</span>";
+  } else if (mode === "trace" || mode === "rect" || mode === "lasso") {
+    const tip = mode === "trace" ? (noText ? "このページは画像なので、文字を読み取るとなぞれます" : "覚えたい文字を指やペンでなぞる（何回かに分けてもOK）")
+      : mode === "rect" ? "図や表など、隠したい範囲をドラッグで囲む" : "隠したいところをペンでぐるっと囲む（形は自由）";
+    o.innerHTML = "<span>" + tip + "</span>" + (d.ocr ? '<span class="sub">（このページはOCR済み）</span>' : "") +
+      '<button id="ocr1"' + (noText ? ' class="pri"' : "") + ">このページを文字読み取り</button>" +
+      '<button id="ocrA">全ページを文字読み取り（OCR）</button>' +
+      (mode !== "trace" ? '<label><input type="checkbox" id="penOnlyB"' + (settings.penOnly ? " checked" : "") + "> 指はスクロール</label>" : "");
+    $("ocr1").onclick = () => ocrPage(page, "", true).then(() => { drawHL(); drawToolopts(); }).catch(e => toast(e.message, 5000));
+    $("ocrA").onclick = () => ocrAll();
+    if ($("penOnlyB")) $("penOnlyB").onchange = e => { settings.penOnly = e.target.checked; saveSettings(); };
   } else if (mode === "pen") {
     const cols = ["#1f2937", "#e5484d", "#2563eb", "#16a34a"];
     o.innerHTML = cols.map(c => '<button class="swatch' + (!eraser && !marker && penColor === c ? " on" : "") + '" style="--c:' + c + '" data-c="' + c + '"></button>').join("") +
@@ -605,7 +890,7 @@ function drawToolopts() {
     $("penW").value = String(penWidth); $("penW").onchange = e => penWidth = +e.target.value;
     $("eraserB").onclick = () => { eraser = !eraser; drawToolopts(); };
     $("undoB").onclick = () => { pd().strokes.pop(); touch(); drawInk(); };
-    $("penOnlyB").onchange = e => { settings.penOnly = e.target.checked; saveSettings(); setMode("pen"); };
+    $("penOnlyB").onchange = e => { settings.penOnly = e.target.checked; saveSettings(); };
   } else if (mode === "sticky") {
     o.innerHTML = "<span>ページの好きな場所をタップすると付箋が貼れます。上の帯をつかんで動かせます。</span>";
   }
@@ -613,64 +898,70 @@ function drawToolopts() {
 
 /* ---------- drawing layers ---------- */
 function drawInk() {
-  const c = $("inkc"), g = c.getContext("2d");
+  const c = L.inkc, g = c.getContext("2d");
   g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height);
   paintStrokes(inkCtx(), pd().strokes, vpW, vpH);
 }
 function paintStrokes(g, strokes, W, H, ox, oy) {
-  for (const s of strokes) paintStroke(g, s, W, H, ox, oy, 0);
+  for (const s of strokes) paintStroke(g, s, W, H, ox, oy);
 }
-// Smooth curve through the points (midpoint quadratic), width follows pen pressure.
-function paintStroke(g, s, W, H, ox, oy, from) {
-  ox = ox || 0; oy = oy || 0; from = from || 0;
-  const k = W / 1000, base = s.w * k * (s.m ? 6 : 1.5), P = s.p;
-  const X = i => P[i][0] * W - ox, Y = i => P[i][1] * H - oy, pr = i => (P[i][2] == null ? 0.5 : P[i][2]);
-  g.save(); g.lineCap = "round"; g.lineJoin = "round"; g.strokeStyle = s.c;
+// Smooth, pressure-sensitive stroke outline (perfect-freehand), filled as one shape.
+function paintStroke(g, s, W, H, ox, oy) {
+  ox = ox || 0; oy = oy || 0;
+  const k = W / 1000, size = s.w * k * (s.m ? 6 : 1.6) * 1.15;
+  const pts = s.p.map(q => [q[0] * W - ox, q[1] * H - oy, q[2] == null ? 0.5 : q[2]]);
+  const out = PF.getStroke(pts, { size, thinning: s.m ? 0 : (s.pr ? 0.55 : 0.25), smoothing: 0.6, streamline: 0.45,
+                                   simulatePressure: !s.pr && !s.m, last: true,
+                                   start: { cap: true }, end: { cap: true } });
+  if (!out.length) return;
+  g.save(); g.fillStyle = s.c;
   if (s.m) { g.globalAlpha = 0.4; g.globalCompositeOperation = "multiply"; }
-  if (P.length === 1) { g.fillStyle = s.c; g.beginPath(); g.arc(X(0), Y(0), base * (0.5 + pr(0)) / 2, 0, 7); g.fill(); g.restore(); return; }
-  if (s.m) { // marker: one path so overlaps don't darken
-    g.lineWidth = base; g.beginPath(); g.moveTo(X(0), Y(0));
-    for (let i = 1; i < P.length - 1; i++) g.quadraticCurveTo(X(i), Y(i), (X(i) + X(i + 1)) / 2, (Y(i) + Y(i + 1)) / 2);
-    g.lineTo(X(P.length - 1), Y(P.length - 1)); g.stroke(); g.restore(); return;
-  }
-  for (let i = Math.max(1, from); i < P.length; i++) {
-    const mx0 = i === 1 ? X(0) : (X(i - 2) + X(i - 1)) / 2, my0 = i === 1 ? Y(0) : (Y(i - 2) + Y(i - 1)) / 2;
-    const mx1 = (X(i - 1) + X(i)) / 2, my1 = (Y(i - 1) + Y(i)) / 2;
-    g.lineWidth = base * (0.5 + (pr(i - 1) + pr(i)) / 2);
-    g.beginPath(); g.moveTo(mx0, my0); g.quadraticCurveTo(X(i - 1), Y(i - 1), i === P.length - 1 ? X(i) : mx1, i === P.length - 1 ? Y(i) : my1); g.stroke();
-  }
-  g.restore();
+  g.beginPath(); g.moveTo(out[0][0], out[0][1]);
+  for (let i = 1; i < out.length; i++) { const a = out[i], b = out[(i + 1) % out.length]; g.quadraticCurveTo(a[0], a[1], (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); }
+  g.closePath(); g.fill(); g.restore();
 }
-function inkCtx() { const c = $("inkc"), dpr = c.width / vpW; const g = c.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); return g; }
+function liveCtx() { const c = L.livec, dpr = c.width / vpW; const g = c.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); return g; }
+function clearLive() { const c = L.livec, g = c.getContext("2d"); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height); }
+function inkCtx() { const c = L.inkc, dpr = c.width / vpW; const g = c.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); return g; }
 function drawHL(found) {
-  const box = $("hl"); box.innerHTML = "";
+  const box = L.hl; box.innerHTML = "";
   const ch = pd().chars || [];
   const add = (i, cls) => { const c = ch[i]; if (!c) return; const e = document.createElement("div"); e.className = "hlc" + (cls || "");
     Object.assign(e.style, { left: c[1] * 100 + "%", top: c[2] * 100 + "%", width: c[3] * 100 + "%", height: c[4] * 100 + "%" }); box.appendChild(e); };
   tracePick.forEach(i => add(i));
   (found || []).forEach(i => add(i, " found"));
 }
-function drawMasks() {
-  const box = $("masks"); box.innerHTML = "";
-  const now = Date.now(), peek = $("peekChk") && $("peekChk").checked && mode === "study";
+function drawMasks() { eachStage(drawMasksOne); }
+function drawMasksOne(S) {
+  const box = S.masks; box.innerHTML = "";
+  const now = Date.now(), peek = peekAll, tgt = sessCurrent();
   for (const m of cur.masks.filter(m => m.page === page)) {
     const st = statusOf(m, now);
     const e = document.createElement("div");
-    e.className = "mask" + (m.id === openMask ? " open" : "") + (peek ? " peek" : "") + (m.id === selected ? " sel" : "");
+    const ghost = sess && sess.opts.ghost && !sess.set.has(m.id) && m.id !== openMask;
+    e.className = "mask" + (m.id === openMask ? " open" : "") + (ghost ? " ghost" : peek && m.id !== openMask ? " peek" : "") +
+      (m.id === selected ? " sel" : "") + (tgt === m.id && m.id !== openMask ? " target" : "");
     e.style.setProperty("--c", st.c); e.dataset.id = m.id;
-    for (const r of m.rects) {
+    if (m.poly) {
+      const NS = "http://www.w3.org/2000/svg", sv = document.createElementNS(NS, "svg");
+      sv.setAttribute("viewBox", "0 0 1 1"); sv.setAttribute("preserveAspectRatio", "none"); sv.setAttribute("class", "msvg");
+      const pg = document.createElementNS(NS, "polygon"); pg.setAttribute("class", "r");
+      pg.setAttribute("points", m.poly.map(q => q[0] + "," + q[1]).join(" ")); sv.appendChild(pg);
+      if (settings.maskStripe) { const ps = pg.cloneNode(); ps.setAttribute("class", "rs"); sv.appendChild(ps); }
+      e.appendChild(sv);
+    } else for (const r of m.rects) {
       const ri = document.createElement("div"); ri.className = "r";
       Object.assign(ri.style, { left: r[0] * 100 + "%", top: r[1] * 100 + "%", width: r[2] * 100 + "%", height: r[3] * 100 + "%" });
       e.appendChild(ri);
     }
-    e.onclick = ev => { ev.stopPropagation(); if (mode === "study") revealMask(m.id); else selectMask(m.id); };
+    e.onclick = ev => { ev.stopPropagation(); activate(S); if (mode === "study") revealMask(m.id); else selectMask(m.id); };
     box.appendChild(e);
   }
   // masks only take taps in study mode; other modes hit-test through the overlay
   box.querySelectorAll(".mask .r").forEach(e => e.style.pointerEvents = mode === "study" ? "auto" : "none");
 }
 function drawStickies() {
-  const box = $("stickies"); box.innerHTML = "";
+  const box = L.stickies, S = L, vw = L.w, vh = L.h; box.innerHTML = "";
   if (cur.hideStickies && mode === "study") return;
   for (const s of pd().stickies) {
     const e = document.createElement("div"); e.className = "sticky" + (s.min ? " min" : "");
@@ -679,12 +970,12 @@ function drawStickies() {
     e.innerHTML = '<div class="h"><span>🗒</span><span><button class="m" title="たたむ">－</button><button class="x" title="削除">×</button></span></div><textarea placeholder="メモ"></textarea>';
     const ta = e.querySelector("textarea"); ta.value = s.t || "";
     ta.oninput = () => { s.t = ta.value; touch(); };
-    const kill = () => { pd().stickies = pd().stickies.filter(x => x !== s); touch(); drawStickies(); drawSide(); toast("付箋を消しました"); };
+    const kill = () => { activate(S); pd().stickies = pd().stickies.filter(x => x !== s); touch(); drawStickies(); drawSide(); toast("付箋を消しました"); };
     e.querySelector(".x").addEventListener("click", ev => { ev.stopPropagation(); if (!s.t || confirm("付箋を消しますか？")) kill(); });
     e.querySelector(".m").addEventListener("click", ev => { ev.stopPropagation(); s.min = true; touch(); drawStickies(); });
     const h = e.querySelector(".h"); let drag = null;
-    h.onpointerdown = ev => { if (ev.target.tagName === "BUTTON") return; drag = { x: ev.clientX, y: ev.clientY, sx: s.x, sy: s.y, moved: false }; h.setPointerCapture(ev.pointerId); };
-    h.onpointermove = ev => { if (!drag) return; const dx = (ev.clientX - drag.x) / vpW, dy = (ev.clientY - drag.y) / vpH;
+    h.onpointerdown = ev => { if (ev.target.tagName === "BUTTON") return; drag = { x: ev.clientX, y: ev.clientY, sx: s.x, sy: s.y, moved: false }; try { h.setPointerCapture(ev.pointerId); } catch {} };
+    h.onpointermove = ev => { if (!drag) return; const dx = (ev.clientX - drag.x) / vw, dy = (ev.clientY - drag.y) / vh;
       if (Math.abs(dx) + Math.abs(dy) > 0.005) drag.moved = true;
       s.x = Math.min(0.97, Math.max(0, drag.sx + dx)); s.y = Math.min(0.97, Math.max(0, drag.sy + dy)); e.style.left = s.x * 100 + "%"; e.style.top = s.y * 100 + "%"; };
     h.onpointerup = ev => { if (drag && !drag.moved && s.min) { s.min = false; touch(); drawStickies(); } else if (drag) touch(); drag = null; };
@@ -745,50 +1036,89 @@ function maskMenu(m) {
 }
 
 /* ---------- pointer input on the page ---------- */
+let st = null;                    // the stroke / gesture in progress
+function pointInPoly(p, poly) {
+  let inside = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const a = poly[i], b = poly[j];
+    if ((a[1] > p[1]) !== (b[1] > p[1]) && p[0] < (b[0] - a[0]) * (p[1] - a[1]) / (b[1] - a[1]) + a[0]) inside = !inside;
+  }
+  return inside;
+}
+function maskHit(m, p) {
+  if (m.poly) return pointInPoly(p, m.poly);
+  return m.rects.some(r => p[0] >= r[0] && p[0] <= r[0] + r[2] && p[1] >= r[1] && p[1] <= r[1] + r[3]);
+}
 (function () {
-  const ov = $("overlay"); let st = null;
-  const pos = e => { const r = ov.getBoundingClientRect(); return [Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), Math.min(1, Math.max(0, (e.clientY - r.top) / r.height))]; };
-  const maskAt = p => cur.masks.find(m => m.page === page && m.rects.some(r => p[0] >= r[0] && p[0] <= r[0] + r[2] && p[1] >= r[1] && p[1] <= r[1] + r[3]));
-  const ring = $("eraserRing");
-  const showRing = (e, on) => { if (!on) { ring.classList.add("hide"); return; } const r = ov.getBoundingClientRect(), d = ERASE_PX * 2;
+  const wrap = $("pagewrap"), viewer = $("viewer");
+  const ov = { addEventListener: (t, f, o) => wrap.addEventListener(t, e => { if (e.target.closest && e.target.closest(".ovl")) f(e); }, o) };
+  const cap = id => { try { L.overlay.setPointerCapture(id); } catch {} };
+  // a touch or click on the other page of a spread makes it the page you work on
+  wrap.addEventListener("pointerdown", e => { const el = e.target.closest && e.target.closest(".stage"); if (!el || st) return; const S = stages[+el.dataset.i]; if (S && S !== L) activate(S); }, true);
+  const pos = e => { const r = L.overlay.getBoundingClientRect(); return [Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), Math.min(1, Math.max(0, (e.clientY - r.top) / r.height))]; };
+  const maskAt = p => cur.masks.find(m => m.page === page && maskHit(m, p));
+  const showRing = (e, on) => { const ring = L.ring; if (!on) { stages.forEach(S => S.ring.classList.add("hide")); return; } const r = L.overlay.getBoundingClientRect(), d = ERASE_PX * 2;
     Object.assign(ring.style, { left: e.clientX - r.left + "px", top: e.clientY - r.top + "px", width: d + "px", height: d + "px" }); ring.classList.remove("hide"); };
+  const prs = e => e.pointerType === "pen" && e.pressure > 0 ? Math.round(e.pressure * 100) / 100 : 0.5;
+  let live = 0;                   // requestAnimationFrame id for the live layer
+  const drawLive = () => { live = 0; const g = liveCtx(); clearLive();
+    if (!st) return;
+    if (st.stroke) paintStroke(g, st.stroke, vpW, vpH);
+    if (mode === "lasso" && st.pts.length > 1) {
+      g.save(); g.strokeStyle = "#f59e0b"; g.lineWidth = 2; g.setLineDash([6, 4]); g.fillStyle = "rgba(245,158,11,.15)";
+      g.beginPath(); st.pts.forEach((q, i) => i ? g.lineTo(q[0] * vpW, q[1] * vpH) : g.moveTo(q[0] * vpW, q[1] * vpH)); g.closePath(); g.fill(); g.stroke(); g.restore();
+    } };
+  const kickLive = () => { if (!live) live = requestAnimationFrame(drawLive); };
+  // finger scrolling done by hand, so the pen never scrolls the page
+  let pan = null;
+  const fingerPans = () => settings.penOnly || mode === "sticky";
+
+  // Stop iOS from turning pen/finger touches into scrolling, zoom or selection gestures.
+  ov.addEventListener("touchstart", e => { if (mode !== "study") e.preventDefault(); }, { passive: false });
+  ov.addEventListener("touchmove", e => { if (mode !== "study") e.preventDefault(); }, { passive: false });
+
   ov.addEventListener("pointerdown", e => {
     if (!pdf || mode === "study") return;
-    if (e.pointerType === "pen" && !settings.penSeen) { settings.penSeen = true; settings.penOnly = true; saveSettings(); setMode(mode); toast("ペンを見つけました。これからは指でスクロール、ペンで書けます（設定で変えられます）", 4000); }
-    if ((mode === "pen" || mode === "trace") && settings.penOnly && e.pointerType === "touch") return; // finger scrolls / palm
-    if (st) return; // one pointer at a time (ignore palm while writing)
-    const p = pos(e); st = { pts: [p], start: p, id: e.pointerId, moved: false, erase: mode === "pen" && (eraser || (e.buttons & 32) === 32) };
-    ov.setPointerCapture(e.pointerId);
+    if (e.pointerType === "pen" && !settings.penSeen) { settings.penSeen = true; settings.penOnly = true; saveSettings(); drawToolopts(); toast("ペンを見つけました。これからはペンで書いて、指でスクロールします（設定で変えられます）", 4000); }
+    if (e.pointerType === "touch" && fingerPans()) {
+      if (st) return;                                    // palm while writing
+      pan = { id: e.pointerId, x: e.clientX, y: e.clientY, sl: viewer.scrollLeft, stp: viewer.scrollTop };
+      cap(e.pointerId); return;
+    }
+    if (st) finish(st, st.pts[st.pts.length - 1]);       // a lost pointerup: close it and go on
+    const p = pos(e);
+    st = { pts: [p], start: p, id: e.pointerId, moved: false, erase: mode === "pen" && (eraser || (e.buttons & 32) === 32) };
+    cap(e.pointerId);
     if (mode === "pen") {
       if (st.erase) { eraseAt(p, p); showRing(e, true); }
-      else { st.stroke = { c: marker ? "#fde047" : penColor, w: penWidth, m: marker ? 1 : 0, p: [[p[0], p[1], prs(e)]] }; pd().strokes.push(st.stroke); paintStroke(inkCtx(), st.stroke, vpW, vpH); }
+      else { st.stroke = { c: marker ? "#fde047" : penColor, w: penWidth, m: marker ? 1 : 0, pr: e.pointerType === "pen" ? 1 : 0, p: [[p[0], p[1], prs(e)]] }; kickLive(); }
     }
     e.preventDefault();
   });
-  const prs = e => e.pointerType === "pen" && e.pressure > 0 ? Math.round(e.pressure * 100) / 100 : 0.5;
   ov.addEventListener("pointermove", e => {
+    if (pan && e.pointerId === pan.id) { if (Math.abs(e.clientX - pan.x) + Math.abs(e.clientY - pan.y) > 8) pan.moved = true;
+      viewer.scrollLeft = pan.sl - (e.clientX - pan.x); viewer.scrollTop = pan.stp - (e.clientY - pan.y); return; }
     if (mode === "pen" && eraser && !st && e.pointerType !== "touch") showRing(e, true);
     if (!st || e.pointerId !== st.id) return;
-    const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+    const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
     for (const ce of (evs.length ? evs : [e])) {
       const p = pos(ce); const last = st.pts[st.pts.length - 1];
-      if (Math.hypot(p[0] - last[0], p[1] - last[1]) < 0.0007) continue;
+      if (Math.hypot(p[0] - last[0], p[1] - last[1]) < 0.0004) continue;
       st.moved = true; st.pts.push(p);
       if (mode === "trace") pickAlong(last, p, true);
       else if (mode === "pen") {
         if (st.erase) { eraseAt(last, p); showRing(ce, true); }
-        else { st.stroke.p.push([p[0], p[1], prs(ce)]); if (!st.stroke.m) paintStroke(inkCtx(), st.stroke, vpW, vpH, 0, 0, st.stroke.p.length - 1); }
+        else st.stroke.p.push([p[0], p[1], prs(ce)]);
       }
     }
     if (mode === "trace") drawHL();
-    else if (mode === "rect") { const p = st.pts[st.pts.length - 1], d = $("draft"); d.classList.remove("hide");
+    else if (mode === "rect") { const p = st.pts[st.pts.length - 1], d = L.draft; d.classList.remove("hide");
       Object.assign(d.style, { left: Math.min(st.start[0], p[0]) * 100 + "%", top: Math.min(st.start[1], p[1]) * 100 + "%", width: Math.abs(p[0] - st.start[0]) * 100 + "%", height: Math.abs(p[1] - st.start[1]) * 100 + "%" }); }
-    else if (mode === "pen" && st.stroke && st.stroke.m) drawInk();
+    else if (mode === "pen" || mode === "lasso") kickLive();
   });
-  ov.addEventListener("pointerleave", () => { if (!st) showRing(null, false); });
-  const end = e => {
-    if (!st || e.pointerId !== st.id) return;
-    const p = pos(e), s = st; st = null; $("draft").classList.add("hide"); showRing(null, false);
+  ov.addEventListener("pointerout", () => { if (!st) showRing(null, false); });
+  function finish(s, p) {
+    st = null; stages.forEach(S => S.draft.classList.add("hide")); showRing(null, false);
     if (mode === "trace") {
       if (!s.moved) { const m = maskAt(p); if (m) { maskMenu(m); return; } pickAlong(p, p); }
       showTraceBar();
@@ -798,11 +1128,27 @@ function maskMenu(m) {
       const ch = pd().chars || [];
       const inside = ch.filter(c => c[1] + c[3] / 2 > x && c[1] + c[3] / 2 < x + w && c[2] + c[4] / 2 > y && c[2] + c[4] / 2 < y + h).map(c => c[0]).join("");
       addMask([[x, y, w, h]], inside);
-    } else if (mode === "pen") { if (s.stroke) drawInk(); touch(); }
-    else if (mode === "sticky") {
+    } else if (mode === "lasso") {
+      clearLive();
+      const xs = s.pts.map(q => q[0]), ys = s.pts.map(q => q[1]);
+      const x = Math.min(...xs), y = Math.min(...ys), w = Math.max(...xs) - x, h = Math.max(...ys) - y;
+      if (!s.moved || w < 0.01 || h < 0.006) { const m = maskAt(p); if (m) maskMenu(m); return; }
+      const poly = []; for (const q of s.pts) { const l = poly[poly.length - 1]; if (!l || Math.hypot(q[0] - l[0], q[1] - l[1]) > 0.003) poly.push([+q[0].toFixed(4), +q[1].toFixed(4)]); }
+      const ch = pd().chars || [];
+      const inside = ch.filter(c => pointInPoly([c[1] + c[3] / 2, c[2] + c[4] / 2], poly)).map(c => c[0]).join("");
+      addMask([[x, y, w, h]], inside, poly);
+    } else if (mode === "pen") {
+      if (s.stroke) { pd().strokes.push(s.stroke); paintStroke(inkCtx(), s.stroke, vpW, vpH); clearLive(); }
+      touch();
+    } else if (mode === "sticky") {
       pd().stickies.push({ id: newId(), x: Math.min(0.85, p[0]), y: Math.min(0.9, p[1]), t: "", c: "#fef08a" });
-      touch(); drawStickies(); setTimeout(() => { const t = $("stickies").querySelectorAll("textarea"); t[t.length - 1].focus(); }, 30);
+      touch(); drawStickies(); setTimeout(() => { const t = L.stickies.querySelectorAll("textarea"); t[t.length - 1].focus(); }, 30);
     }
+  }
+  const end = e => {
+    if (pan && e.pointerId === pan.id) { const tap = !pan.moved; pan = null; if (tap && mode === "sticky") finish({ pts: [pos(e)], start: pos(e), moved: false }, pos(e)); return; }
+    if (!st || e.pointerId !== st.id) return;
+    finish(st, pos(e));
   };
   ov.addEventListener("pointerup", end); ov.addEventListener("pointercancel", end);
 })();
@@ -862,8 +1208,9 @@ function showTraceBar() {
   $("clrPick").onclick = () => { tracePick.clear(); drawHL(); hideBar(); };
 }
 function pickedText() { const ch = pd().chars; return [...tracePick].sort((a, b) => a - b).map(i => ch[i][0]).join(""); }
-function addMask(rects, text) {
+function addMask(rects, text, poly) {
   const m = { id: newId(), page, rects, text: text || "", memo: "", card: null, created: Date.now() };
+  if (poly) m.poly = poly;
   cur.masks.push(m); touch(); drawMasks(); drawSide();
   toast("マスクを作りました" + (text ? "：" + text.slice(0, 20) : ""));
 }
@@ -889,8 +1236,17 @@ function grade(m, g) {
   m.card = schedule(m.card, g, now);
   if (m.anki && m.anki.cardId) (m.anki.answers = m.anki.answers || []).push({ g, at: now });
   if (!(m.anki && m.anki.cardId)) (m.relayQ = m.relayQ || []).push(g);
-  touch(); openMask = null; hideBar(); drawMasks(); drawSide(); drawToolopts();
+  logReview(g);
+  touch(); openMask = null; hideBar();
   toast(["", "×", "△", "○"][g] + " 次は " + fmtSpan(m.card.due - now) + "後");
+  if (sess && sess.q[sess.i] === m.id) {
+    if (g === 1 && (sess.again[m.id] || 0) < 2) { sess.again[m.id] = (sess.again[m.id] || 0) + 1; sess.q.push(m.id); }
+    sess.done++; sess.i++;
+    drawMasks(); drawSide(); drawToolopts();
+    setTimeout(sessGo, 350);
+    return;
+  }
+  drawMasks(); drawSide(); drawToolopts();
 }
 async function gotoNextDue() {
   const now = Date.now();
@@ -898,15 +1254,237 @@ async function gotoNextDue() {
     .sort((a, b) => a.page - b.page || a.rects[0][1] - b.rects[0][1] || a.rects[0][0] - b.rects[0][0]);
   if (!due.length) { toast("いま復習するマスクはありません 🎉"); return; }
   const m = due.find(x => x.page > page || (x.page === page && x.id !== openMask)) || due[0];
-  if (m.page !== page) { page = m.page; await render(); }
+  await goPage(m.page);
   revealPrompt(m);
 }
 function revealPrompt(m) {
-  const el = $("masks").querySelector('[data-id="' + m.id + '"]');
-  if (el) { el.classList.add("flash"); el.firstChild.scrollIntoView({ block: "center", behavior: "smooth" }); }
+  const el = $("pagewrap").querySelector('.masks [data-id="' + m.id + '"]');
+  if (el) { el.classList.add("flash"); (el.querySelector(".r") || el.firstChild).scrollIntoView({ block: "center", behavior: "smooth" }); }
 }
 function showBar(html) { const b = $("actionbar"); b.innerHTML = html; b.classList.remove("hide"); }
 function hideBar() { $("actionbar").classList.add("hide"); }
+
+/* ---------- v3: study sessions (学習メニュー) ---------- */
+let sess = null;          // { q: [maskIds], i, done, opts, set, again }
+let peekAll = false;      // eye button: show every answer through its mask
+const STATUS = [["due", "復習", "var(--due)"], ["soon", "まもなく", "var(--soon)"], ["good", "良好", "var(--good)"], ["new", "未学習", "var(--new)"]];
+function todayKey(t) { const d = new Date(t || Date.now()); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+function reviewLog() { try { return JSON.parse(localStorage.getItem("prn2_log") || "{}"); } catch { return {}; } }
+function logReview(g) {
+  const L = reviewLog(), k = todayKey(); const e = L[k] || (L[k] = { n: 0, ok: 0 });
+  e.n++; if (g > 1) e.ok++; localStorage.setItem("prn2_log", JSON.stringify(L));
+}
+function todayCount() { return (reviewLog()[todayKey()] || { n: 0 }).n; }
+function inRange(m, o) {
+  if (o.range === "page") return m.page === page;
+  if (o.range === "bm") return (cur.bookmarks || []).includes(m.page);
+  if (o.range === "pages") { const a = Math.max(1, +o.from || 1), b = +o.to || 1e9; return m.page >= Math.min(a, b) && m.page <= Math.max(a, b); }
+  return true;
+}
+function buildQueue(o, now) {
+  now = now || Date.now();
+  let list = cur.masks.filter(m => o.cols.includes(statusOf(m, now).k) && inRange(m, o));
+  const pos = (a, b) => a.page - b.page || a.rects[0][1] - b.rects[0][1] || a.rects[0][0] - b.rects[0][0];
+  if (o.order === "random") { for (let i = list.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [list[i], list[j]] = [list[j], list[i]]; } }
+  else if (o.order === "urgent") { const key = m => m.card && m.card.reps ? retr(m.card, now) : 2; list.sort((a, b) => key(a) - key(b) || pos(a, b)); }
+  else list.sort(pos);
+  if (+o.limit > 0) list = list.slice(0, +o.limit);
+  return list;
+}
+function describeOpts(o) {
+  const cols = STATUS.filter(s => o.cols.includes(s[0])).map(s => s[1]).join("・") || "色なし";
+  const range = { all: "この本ぜんぶ", page: "このページ", bm: "しおりのページ", pages: "p." + (o.from || 1) + "〜" + (o.to || "最後") }[o.range];
+  const order = { page: "ページ順", urgent: "忘れていそうな順", random: "ランダム" }[o.order];
+  return cols + " ／ " + range + " ／ " + order + (+o.limit > 0 ? " ／ " + o.limit + "個まで" : "");
+}
+function sessCurrent() { return sess && sess.q[sess.i] || null; }
+function updateBadge() {
+  if (!cur) return;
+  const now = Date.now(), n = cur.masks.filter(m => statusOf(m, now).k === "due").length, b = $("dueBadge");
+  b.textContent = n > 99 ? "99+" : n; b.classList.toggle("hide", !n);
+}
+function drawPill() {
+  const p = $("pagePill"); const sp = stages.filter(S => S.el.isConnected && S.page).map(S => S.page).sort((a, b) => a - b); p.textContent = (sp.length > 1 ? sp[0] + "-" + sp[1] : page) + " / " + pdf.numPages; p.classList.toggle("hide", !settings.showPageNo);
+  $("bmBtn").classList.toggle("on", (cur.bookmarks || []).includes(page));
+}
+function openStudySheet() {
+  $("ssOpts").classList.add("hide"); $("ssMain").classList.remove("hide"); $("ssBack").classList.add("hide"); $("ssTitle").textContent = "学習";
+  drawStudySheet(); if (!$("studySheet").open) $("studySheet").showModal();
+}
+function drawStudySheet() {
+  const o = settings.studyOpts, now = Date.now(), n = buildQueue(o, now).length;
+  $("ssCount").textContent = n; $("ssCount2").textContent = n;
+  $("ssWhat").textContent = n ? describeOpts(o) : "いま学ぶマスクはありません（" + describeOpts(o) + "）";
+  $("ssStart").disabled = !n; $("ssStart2").disabled = !n;
+  const done = todayCount(), goal = Math.max(1, +settings.dailyGoal || 30);
+  $("ssGoalBar").style.width = Math.min(100, done / goal * 100) + "%";
+  $("ssGoalTxt").textContent = done + " / " + goal + " 件" + (done >= goal ? " 達成！" : "");
+  const c = { due: 0, soon: 0, good: 0, new: 0 }; cur.masks.forEach(m => c[statusOf(m, now).k]++);
+  $("ssBook").textContent = "この本：" + STATUS.map(s => s[1] + " " + c[s[0]]).join("・");
+}
+function drawStudyOpts() {
+  const o = settings.studyOpts;
+  $("ssCols").innerHTML = STATUS.map(s => '<label><input type="checkbox" value="' + s[0] + '"' + (o.cols.includes(s[0]) ? " checked" : "") + '><i style="--c:' + s[2] + '"></i>' + s[1] + "</label>").join("");
+  $("ssRange").value = o.range; $("ssPages").classList.toggle("hide", o.range !== "pages");
+  $("ssFrom").value = o.from || 1; $("ssTo").value = o.to || pdf.numPages; $("ssFrom").max = $("ssTo").max = pdf.numPages;
+  $("ssOrder").value = o.order; $("ssLimit").value = o.limit || 0; $("ssGhost").checked = !!o.ghost;
+  drawStudySheet();
+}
+function readStudyOpts() {
+  const o = settings.studyOpts;
+  o.cols = [...$("ssCols").querySelectorAll("input:checked")].map(i => i.value);
+  o.range = $("ssRange").value; o.from = +$("ssFrom").value || 1; o.to = +$("ssTo").value || 0;
+  o.order = $("ssOrder").value; o.limit = Math.max(0, +$("ssLimit").value || 0); o.ghost = $("ssGhost").checked;
+  $("ssPages").classList.toggle("hide", o.range !== "pages");
+  saveSettings(); drawStudySheet();
+}
+function startSession() {
+  const o = Object.assign({}, settings.studyOpts), q = buildQueue(o);
+  if (!q.length) { toast("この条件で学ぶマスクはありません"); return; }
+  $("studySheet").close();
+  if (mode !== "study") setMode("study");
+  sess = { q: q.map(m => m.id), i: 0, done: 0, opts: o, set: new Set(q.map(m => m.id)), again: {} };
+  peekAll = false; $("eyeBtn").classList.remove("on");
+  sessGo();
+}
+async function sessGo() {
+  if (!sess) return;
+  while (sess.i < sess.q.length && !cur.masks.some(m => m.id === sess.q[sess.i])) sess.i++;   // deleted meanwhile
+  if (sess.i >= sess.q.length) { finishSession(); return; }
+  const m = cur.masks.find(x => x.id === sess.q[sess.i]);
+  if (m.page !== page) { selected = null; await goPage(m.page); }
+  drawMasks(); drawToolopts();
+  revealPrompt(m);
+}
+function finishSession() {
+  const n = sess ? sess.done : 0; sess = null; drawMasks(); drawToolopts();
+  const done = todayCount(), goal = +settings.dailyGoal || 30;
+  showBar('<span class="ans">おつかれさま！ ' + n + " 回答えました。今日 " + done + " / " + goal + " 件" + (done >= goal ? " 🎉" : "") +
+    '</span><button id="sessMenu">学習メニュー</button><button id="sessClose">閉じる</button>');
+  $("sessMenu").onclick = () => { hideBar(); openStudySheet(); };
+  $("sessClose").onclick = hideBar;
+}
+function endSession(say) {
+  const n = sess ? sess.done : 0; sess = null; openMask = null; hideBar(); drawMasks(); drawToolopts();
+  if (say) toast("学習をやめました（" + n + " 回答えました）");
+}
+
+/* ---------- v3: page grid & bookmarks ---------- */
+const thumbs = new Map();   // page -> dataURL (this PDF only)
+let pageAR = 0, thumbQ = [], thumbBusy = false, gridObs = null, gridOnlyBm = false;
+async function ensureAR() {
+  if (!pageAR) { const v = (await pdf.getPage(1)).getViewport({ scale: 1 }); pageAR = v.width / v.height; }
+  return pageAR;
+}
+function toggleBookmark(p) {
+  const b = cur.bookmarks || (cur.bookmarks = []); const i = b.indexOf(p);
+  if (i >= 0) b.splice(i, 1); else { b.push(p); b.sort((x, y) => x - y); }
+  touch(); if (p === page) drawPill();
+  return i < 0;
+}
+async function thumbWorker() {
+  if (thumbBusy) return; thumbBusy = true;
+  const docPdf = pdf;
+  try {
+    while (thumbQ.length && $("pagesSheet").open && pdf === docPdf) {
+      const p = thumbQ.shift(); if (thumbs.has(p)) { putThumb(p); continue; }
+      const pg = await pdf.getPage(p); const v0 = pg.getViewport({ scale: 1 });
+      const vp = pg.getViewport({ scale: Math.min(2, 260 / v0.width) });
+      const c = document.createElement("canvas"); c.width = Math.ceil(vp.width); c.height = Math.ceil(vp.height);
+      const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height);
+      await pg.render({ canvasContext: g, viewport: vp }).promise;
+      if (pdf !== docPdf) break;
+      thumbs.set(p, c.toDataURL("image/jpeg", 0.72)); putThumb(p);
+    }
+  } catch (e) { console.warn(e); }
+  finally { thumbBusy = false; }
+}
+function putThumb(p) {
+  const t = $("grid").querySelector('.tile[data-p="' + p + '"]'); if (!t || t.querySelector("img")) return;
+  const im = new Image(); im.alt = "p." + p; im.src = thumbs.get(p); t.prepend(im);
+}
+async function openPages() {
+  await ensureAR();
+  $("pgTitle").textContent = cur.name;
+  if (!$("pagesSheet").open) $("pagesSheet").showModal();
+  drawGrid();
+}
+function drawGrid() {
+  const g = $("grid"); g.innerHTML = ""; thumbQ = [];
+  $("pgAll").classList.toggle("on", !gridOnlyBm); $("pgBm").classList.toggle("on", gridOnlyBm);
+  const now = Date.now(), cnt = {};
+  for (const m of cur.masks) { const k = statusOf(m, now).k; const c = cnt[m.page] || (cnt[m.page] = { due: 0, new: 0, all: 0 }); c.all++; if (k === "due") c.due++; else if (k === "new") c.new++; }
+  const pages = gridOnlyBm ? (cur.bookmarks || []).filter(p => p <= pdf.numPages) : Array.from({ length: pdf.numPages }, (_, k) => k + 1);
+  if (!pages.length) { g.innerHTML = '<div class="gridEmpty">しおりはまだありません。<br>ページを開いて上の 🔖 を押すか、一覧の右上の 🔖 で付けられます。</div>'; return; }
+  if (gridObs) gridObs.disconnect();
+  gridObs = new IntersectionObserver(ents => {
+    for (const en of ents) { const p = +en.target.dataset.p;
+      if (en.isIntersecting) { if (thumbs.has(p)) putThumb(p); else if (!thumbQ.includes(p)) thumbQ.push(p); }
+      else thumbQ = thumbQ.filter(x => x !== p); }
+    thumbQ.sort((a, b) => a - b); thumbWorker();
+  }, { root: g, rootMargin: "300px 0px" });
+  const frag = document.createDocumentFragment();
+  for (const p of pages) {
+    const t = document.createElement("div"); t.className = "tile" + (p === page ? " cur" : ""); t.dataset.p = p; t.style.setProperty("--ar", pageAR);
+    const c = cnt[p];
+    t.innerHTML = '<button class="bm' + ((cur.bookmarks || []).includes(p) ? " on" : "") + '" title="しおり">🔖</button><span class="no">' + p + "</span>" +
+      (c ? '<span class="dots">' + (c.due ? '<span style="--c:var(--due)">' + c.due + "</span>" : "") + (c.new ? '<span style="--c:var(--new)">' + c.new + "</span>" : "") +
+        (!c.due && !c.new ? '<span style="--c:var(--good)">' + c.all + "</span>" : "") + "</span>" : "");
+    t.onclick = async e => {
+      if (e.target.classList.contains("bm")) { e.stopPropagation(); const on = toggleBookmark(p); e.target.classList.toggle("on", on); if (gridOnlyBm && !on) drawGrid(); return; }
+      $("pagesSheet").close(); if (p !== page) { selected = null; await goPage(p); }
+    };
+    frag.appendChild(t); gridObs.observe(t);
+  }
+  g.appendChild(frag);
+  const curT = g.querySelector(".tile.cur"); if (curT) curT.scrollIntoView({ block: "center" });
+}
+
+/* ---------- stats ---------- */
+function streakDays(log) {
+  let n = 0; const t = new Date();
+  if (!(log[todayKey(t)] || {}).n) t.setDate(t.getDate() - 1);   // today not started yet still keeps yesterday's streak
+  while ((log[todayKey(t)] || {}).n) { n++; t.setDate(t.getDate() - 1); }
+  return n;
+}
+function barsHtml(items, todayIdx) {
+  const max = Math.max(1, ...items.map(x => x.v));
+  return items.map((x, i) => '<div class="b' + (i === todayIdx ? " today" : "") + '" title="' + esc(x.label + " " + x.v) + '"><em>' + (x.v || "") + '</em><i style="height:' + (x.v / max * 78) + 'px"></i></div>').join("");
+}
+async function openStats() {
+  if (cur) await saveCurrent();
+  const docs = await getAllDocs(), now = Date.now(), log = reviewLog(), goal = settings.dailyGoal || 30;
+  const t = log[todayKey()] || { n: 0, ok: 0 };
+  $("stToday").textContent = t.n; $("stStreak").textContent = streakDays(log);
+  $("stRate").textContent = t.n ? Math.round(t.ok / t.n * 100) + "%" : "-";
+  $("stGoalBar").style.width = Math.min(100, t.n / goal * 100) + "%"; $("stGoalTxt").textContent = t.n + " / " + goal + " 件";
+  const days = [];
+  for (let k = 13; k >= 0; k--) { const d = new Date(now - k * DAY); days.push({ v: (log[todayKey(d)] || {}).n || 0, label: (d.getMonth() + 1) + "/" + d.getDate() }); }
+  $("stDays").innerHTML = barsHtml(days, 13);
+  $("stDays").nextElementSibling && $("stDays").nextElementSibling.classList.contains("axis") && $("stDays").nextElementSibling.remove();
+  $("stDays").insertAdjacentHTML("afterend", '<div class="axis">' + days.map((d, i) => "<span>" + (i % 2 ? "" : d.label) + "</span>").join("") + "</div>");
+  const ahead = Array.from({ length: 7 }, (_, k) => ({ v: 0, label: k ? (new Date(now + k * DAY).getMonth() + 1) + "/" + new Date(now + k * DAY).getDate() : "今日" }));
+  const start = new Date(now); start.setHours(0, 0, 0, 0);
+  const rows = [];
+  for (const doc of docs) {
+    const c = { due: 0, soon: 0, good: 0, new: 0 };
+    for (const m of doc.masks || []) {
+      c[statusOf(m, now).k]++;
+      if (m.card && m.card.reps) { const k = Math.max(0, Math.floor((m.card.due - start) / DAY)); if (k < 7) ahead[k].v++; }
+    }
+    const total = (doc.masks || []).length; if (total) rows.push({ name: doc.name, c, total });
+  }
+  $("stAhead").innerHTML = barsHtml(ahead, 0);
+  $("stAhead").nextElementSibling && $("stAhead").nextElementSibling.classList.contains("axis") && $("stAhead").nextElementSibling.remove();
+  $("stAhead").insertAdjacentHTML("afterend", '<div class="axis">' + ahead.map(d => "<span>" + d.label + "</span>").join("") + "</div>");
+  rows.sort((a, b) => b.c.due - a.c.due || b.total - a.total);
+  $("stBooks").innerHTML = rows.length ? rows.map(r => '<div class="bookst"><span class="nm">' + esc(r.name) + '</span><span class="stk">' +
+    STATUS.map(([k, , col]) => r.c[k] ? '<i style="width:' + (r.c[k] / r.total * 100) + '%;background:' + col + '"></i>' : "").join("") +
+    '</span><span class="num">' + r.total + '</span></div>').join("") + '<div class="legend">' + STATUS.map(([, l, col]) => '<span><i style="background:' + col + '"></i>' + l + "</span>").join("") + "</div>"
+    : '<p class="sub">まだマスクがありません。</p>';
+  const dlg = $("statsSheet"); if (!dlg.open) dlg.showModal();
+}
+function bumpGoal(d) { settings.dailyGoal = Math.max(5, Math.min(500, (settings.dailyGoal || 30) + d)); saveSettings(); openStats(); }
 
 /* ---------- search ---------- */
 function doSearch() {
@@ -928,7 +1506,7 @@ function doSearch() {
     if (r.i != null) e.innerHTML = "p." + r.p + "　" + esc(r.snip.slice(0, r.off)) + "<b>" + esc(q) + "</b>" + esc(r.snip.slice(r.off + q.length));
     else e.textContent = "p." + r.p + "　" + r.snip;
     e.onclick = async () => {
-      if (page !== r.p) { page = r.p; await render(); }
+      if (page !== r.p) await goPage(r.p);
       if (r.i != null) { const found = []; for (let k = 0; k < q.length; k++) found.push(r.i + k); drawHL(found);
         const c = pd().chars[r.i]; if (c) $("viewer").scrollTo({ top: c[2] * vpH - 120, behavior: "smooth" }); }
     };
@@ -983,10 +1561,13 @@ async function cardImages(doc, docPdf, m) {
     const c = document.createElement("canvas"); c.width = W; c.height = sh; const g = c.getContext("2d");
     g.drawImage(src, 0, sy, W, sh, 0, 0, W, sh);
     paintStrokes(g, strokes, W, H, 0, sy);
-    for (const r of m.rects) {
+    g.fillStyle = "#f59e0b"; g.strokeStyle = "#e5484d"; g.lineWidth = Math.max(3, W / 350); g.lineJoin = "round";
+    if (m.poly) {
+      g.beginPath(); m.poly.forEach((q, i) => i ? g.lineTo(q[0] * W, q[1] * H - sy) : g.moveTo(q[0] * W, q[1] * H - sy)); g.closePath();
+      if (hide) g.fill(); else g.stroke();
+    } else for (const r of m.rects) {
       const rx = r[0] * W, ry = r[1] * H - sy, rw = r[2] * W, rh = r[3] * H;
-      if (hide) { g.fillStyle = "#f59e0b"; g.fillRect(rx, ry, rw, rh); }
-      else { g.strokeStyle = "#e5484d"; g.lineWidth = Math.max(3, W / 350); g.strokeRect(rx, ry, rw, rh); }
+      if (hide) g.fillRect(rx, ry, rw, rh); else g.strokeRect(rx, ry, rw, rh);
     }
     return c.toDataURL("image/jpeg", 0.85).split(",")[1];
   };
@@ -1153,7 +1734,7 @@ function unb64(s) { const b = atob(s); const a = new Uint8Array(b.length); for (
 async function exportAll() {
   await saveCurrent();
   const all = await getAllDocs(); const out = { app: "pdf-review-note", v: 2, at: Date.now(), settings, docs: [] };
-  for (const d of all) out.docs.push({ doc: d, file: b64(await getFile(d.id)) });
+  for (const d of all) out.docs.push({ doc: d, file: b64(await getFile(d.id)), chars: await charsOfDoc(d.id) });
   const blob = new Blob([JSON.stringify(out)], { type: "application/json" });
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
   a.download = "PDF-review-note_backup_" + new Date().toISOString().slice(0, 10) + ".json"; document.body.appendChild(a); a.click(); setTimeout(() => a.remove(), 1000);
@@ -1166,7 +1747,11 @@ async function importAll(file) {
     const have = new Set((await getAllDocs()).map(d => d.id)); let n = 0, skip = 0;
     for (const x of j.docs) {
       if (have.has(x.doc.id) && !confirm("「" + x.doc.name + "」はもうあります。バックアップの内容で上書きしますか？")) { skip++; continue; }
-      await putFile(x.doc.id, unb64(x.file)); await putDoc(x.doc); n++;
+      await putFile(x.doc.id, unb64(x.file)); await putDoc(x.doc);
+      // older backups kept text boxes inside the doc
+      for (const [p, d] of Object.entries(x.doc.pageData || {})) if (d.chars) await putChars(x.doc.id, p, d.chars);
+      for (const [k, v] of Object.entries(x.chars || {})) await tx("chars", "readwrite", s => s.put(v, k));
+      n++;
     }
     toast("読み込みました：" + n + "冊" + (skip ? "（" + skip + "冊はそのまま）" : ""), 4000);
     docs = await getAllDocs(); renderShelf();
@@ -1178,15 +1763,51 @@ $("addPdf").onclick = () => $("fileIn").click();
 $("fileIn").onchange = e => { addFiles([...e.target.files]); e.target.value = ""; };
 $("shelfSearch").oninput = renderShelf; $("shelfSort").onchange = renderShelf;
 $("backBtn").onclick = showShelf;
-$("prevBtn").onclick = () => { if (page > 1) { page--; selected = null; render(); } };
-$("nextBtn").onclick = () => { if (pdf && page < pdf.numPages) { page++; selected = null; render(); } };
+function stepPage(d) {
+  if (!pdf) return;
+  const sp = spreadOf(page), p = d < 0 ? Math.min(...sp) - 1 : Math.max(...sp) + 1;
+  if (p < 1 || p > pdf.numPages) return;
+  page = d < 0 ? Math.min(...spreadOf(p)) : p; selected = null; render();
+}
+$("prevBtn").onclick = () => stepPage(-1);
+$("nextBtn").onclick = () => stepPage(1);
 $("pageIn").onchange = e => { const v = +e.target.value; if (v >= 1 && v <= pdf.numPages) { page = v; render(); } };
 $("zoomIn").onclick = () => { zoom = Math.min(4, zoom * 1.25); render(); };
 $("zoomOut").onclick = () => { zoom = Math.max(0.5, zoom / 1.25); render(); };
 document.querySelectorAll("#modes button").forEach(b => b.onclick = () => setMode(b.dataset.mode));
+$("studyBtn").onclick = openStudySheet;
+$("eyeBtn").onclick = () => { peekAll = !peekAll; $("eyeBtn").classList.toggle("on", peekAll); drawMasks(); toast(peekAll ? "マスクを透かしています（もう一度 👁 で戻ります）" : "マスクを戻しました", 1500); };
+$("gridBtn").onclick = openPages;
+$("bmBtn").onclick = () => toast(toggleBookmark(page) ? "しおりを付けました（p." + page + "）" : "しおりを外しました");
+$("ssClose").onclick = () => $("studySheet").close();
+$("ssStart").onclick = startSession; $("ssStart2").onclick = startSession;
+$("ssCustom").onclick = () => { $("ssMain").classList.add("hide"); $("ssOpts").classList.remove("hide"); $("ssBack").classList.remove("hide"); $("ssTitle").textContent = "条件を選んで学ぶ"; drawStudyOpts(); };
+$("ssBack").onclick = openStudySheet;
+["ssCols", "ssRange", "ssFrom", "ssTo", "ssOrder", "ssLimit", "ssGhost"].forEach(id => { $(id).addEventListener("change", readStudyOpts); $(id).addEventListener("input", readStudyOpts); });
+$("pgClose").onclick = () => $("pagesSheet").close();
+$("pgAll").onclick = () => { gridOnlyBm = false; drawGrid(); };
+$("pgBm").onclick = () => { gridOnlyBm = true; drawGrid(); };
+$("pageNoChk").onchange = e => { settings.showPageNo = e.target.checked; saveSettings(); if (pdf) drawPill(); };
+$("statsBtn").onclick = openStats;
+$("ssStats").onclick = () => { $("studySheet").close(); openStats(); };
+$("stClose").onclick = () => $("statsSheet").close();
+$("stGoalMinus").onclick = () => bumpGoal(-5); $("stGoalPlus").onclick = () => bumpGoal(5);
+$("themeSel").onchange = e => { settings.theme = e.target.value; saveSettings(); applyLook(); };
+$("stripeChk").onchange = e => { settings.maskStripe = e.target.checked; saveSettings(); applyLook(); if (pdf) drawMasks(); };
+function drawMfillPick() {
+  $("mfillPick").innerHTML = MASK_FILLS.map(([k, l, c]) => '<button class="swatch' + (k === "status" ? " status" : "") + (settings.maskFill === k ? " on" : "") + '" data-k="' + k + '" title="' + l + '"' + (c ? ' style="--c:' + c + '"' : "") + "></button>").join("");
+  $("mfillPick").querySelectorAll("button").forEach(b => b.onclick = () => { settings.maskFill = b.dataset.k; saveSettings(); applyLook(); drawMfillPick(); });
+}
+$("layoutSel").onchange = e => { settings.layout = e.target.value; saveSettings(); if (pdf) render(); };
+$("bindSel").onchange = e => { settings.binding = e.target.value; saveSettings(); if (pdf) render(); };
+$("coverChk").onchange = e => { settings.coverAlone = e.target.checked; saveSettings(); if (pdf) render(); };
+$("goalIn").onchange = e => { settings.dailyGoal = Math.max(1, +e.target.value || 30); saveSettings(); };
 let sq; $("searchIn").oninput = () => { clearTimeout(sq); sq = setTimeout(async () => { await indexAllText(); doSearch(); }, 300); };
 $("sideToggle").onclick = () => { $("side").classList.toggle("collapsed"); };
 $("settingsBtn").onclick = () => { $("deckIn").value = settings.deck; $("penOnlyChk").checked = settings.penOnly;
+  $("themeSel").value = settings.theme || "auto"; $("stripeChk").checked = !!settings.maskStripe; drawMfillPick();
+  $("layoutSel").value = settings.layout || "single"; $("bindSel").value = settings.binding || "left"; $("coverChk").checked = settings.coverAlone !== false;
+  $("pageNoChk").checked = settings.showPageNo; $("goalIn").value = settings.dailyGoal;
   $("originHint").textContent = location.protocol === "file:" ? "（不要）" : '"' + location.origin + '"'; $("settings").showModal(); };
 $("closeSettings").onclick = () => $("settings").close();
 $("syncBtn").onclick = syncAnki;
@@ -1199,8 +1820,9 @@ $("importIn").onchange = e => { if (e.target.files[0]) importAll(e.target.files[
 $("penOnlyChk").onchange = e => { settings.penOnly = e.target.checked; saveSettings(); };
 document.addEventListener("keydown", e => {
   if (!pdf || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
-  if (e.key === "ArrowLeft") $("prevBtn").click();
-  else if (e.key === "ArrowRight") $("nextBtn").click();
+  const rtl = settings.binding === "right" && spreadOf(page).length > 1;
+  if (e.key === "ArrowLeft") stepPage(rtl ? 1 : -1);
+  else if (e.key === "ArrowRight") stepPage(rtl ? -1 : 1);
   else if (openMask && "123".includes(e.key)) { const m = cur.masks.find(x => x.id === openMask); if (m) grade(m, +e.key); }
   else if ((e.key === "Delete" || e.key === "Backspace") && selected && mode !== "study") { const m = cur.masks.find(x => x.id === selected); if (m) deleteMask(m); }
 });
