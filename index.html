@@ -230,6 +230,10 @@ dialog.full{width:100vw;height:100%;max-width:100vw;max-height:100%;margin:0;bor
 .tile .dots{position:absolute;left:4px;bottom:4px;display:flex;gap:3px}
 .tile .dots span{font-size:10px;color:#fff;border-radius:6px;padding:0 5px;background:var(--c);font-weight:700}
 .gridEmpty{color:#b9c4ce;text-align:center;padding:40px;grid-column:1/-1}
+#errbox{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%);z-index:40;width:min(560px,94vw);display:flex;gap:10px;align-items:flex-start;
+  background:#fff1f1;color:#7a1d1d;border:1px solid #f1b4b4;border-radius:12px;padding:10px 12px;font-size:13px;box-shadow:0 6px 24px rgba(0,0,0,.18)}
+#errbox.hide{display:none}#errbox .det{font-family:ui-monospace,monospace;font-size:12px;margin-top:4px;word-break:break-all}
+#errbox .sub2{font-size:12px;opacity:.8;margin-top:4px}#errbox button{flex:none;background:transparent;border:none;color:inherit;font-size:18px;padding:0 4px}
 /* v3 themes */
 :root{--bar:#24323f;--panel2:#f8fafb;--panel3:#f6f8fa}
 :root[data-theme=dark]{--bg:#0f141a;--panel:#18202a;--line:#2c3744;--ink:#e2e8ee;--sub:#93a1ae;--accent:#3b6fd8;--bar:#2a3644;--panel2:#141b23;--panel3:#141b23;color-scheme:dark}
@@ -378,6 +382,7 @@ dialog{background:var(--panel);color:var(--ink)}
   <div id="grid"></div>
 </dialog>
 <div id="toast" class="hide"></div>
+<div id="errbox" class="hide" role="alert"><div><b class="msg"></b><div class="det"></div><div class="sub2">この画面のスクショを送ってもらえると、原因がわかります。</div></div><button id="errClose" title="閉じる">×</button></div>
 
 <dialog id="settings">
   <h2>設定・Anki同期・バックアップ</h2>
@@ -460,11 +465,13 @@ function openDB() {
     r.onerror = () => rej(r.error);
   });
 }
+let dbOpening = null;
+function dbReady() { if (db) return Promise.resolve(); if (!dbOpening) dbOpening = openDB().finally(() => { dbOpening = null; }); return dbOpening; }
 function tx(store, mode, fn) {
-  return new Promise((res, rej) => {
+  return dbReady().then(() => new Promise((res, rej) => {
     const t = db.transaction(store, mode); const r = fn(t.objectStore(store));
-    t.oncomplete = () => res(r && r.result); t.onerror = () => rej(t.error);
-  });
+    t.oncomplete = () => res(r && r.result); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error || new Error("保存が中断されました"));
+  }));
 }
 const getAllDocs = () => tx("docs", "readonly", s => s.getAll());
 // text boxes live in their own store; the doc record stays small and quick to save
@@ -618,19 +625,56 @@ function renderShelf() {
   } else n.classList.add("hide");
 }
 
-async function addFiles(files) {
-  for (const f of files) {
-    const buf = await f.arrayBuffer();
-    const id = newId();
-    let pages = 0, thumb = "";
-    try {
-      const p = await pdfjsLib.getDocument({ data: buf.slice(0) }).promise;
-      pages = p.numPages; thumb = await makeThumb(p);
-    } catch (e) { toast("「" + f.name + "」は開けませんでした"); continue; }
-    await putFile(id, buf);
-    await putDoc({ id, name: f.name.replace(/\.pdf$/i, ""), added: Date.now(), opened: 0, pages, thumb, masks: [], pageData: {} });
+/* PDFs are read by pdf.js in a background helper (a "worker"). Some browsers never answer from it,
+   so after a wait we read the PDF on the page itself instead. */
+function withTimeout(p, ms) { let t; return Promise.race([p, new Promise((_, rej) => { t = setTimeout(() => rej(new Error("時間切れ（" + Math.round(ms / 1000) + "秒）")), ms); })]).finally(() => clearTimeout(t)); }
+function pdfOnPage() {
+  if (window.pdfjsWorker) return false;
+  const src = document.getElementById("pdfworker"); if (!src) return false;
+  const sc = document.createElement("script"); sc.textContent = src.textContent; document.head.appendChild(sc);
+  if (!window.pdfjsWorker) return false;
+  // pdf.js remembers a stuck first try; point it at the copy we just loaded
+  try { Object.defineProperty(pdfjsLib.PDFWorker, "_setupFakeWorkerGlobal", { value: Promise.resolve(window.pdfjsWorker.WorkerMessageHandler), configurable: true }); } catch {}
+  return true;
+}
+async function openPdf(buf) {
+  try { return await withTimeout(pdfjsLib.getDocument({ data: buf.slice(0) }).promise, window.pdfjsWorker ? 90000 : (window.PDF_WAIT_MS || 20000)); }
+  catch (e) {
+    if (e && /Password|InvalidPDF|MissingPDF/.test(e.name || "")) throw e;
+    if (!pdfOnPage()) throw e;
+    return await withTimeout(pdfjsLib.getDocument({ data: buf.slice(0) }).promise, 90000);
   }
-  docs = await getAllDocs(); renderShelf();
+}
+function errText(e) { return e ? ((e.name && e.name !== "Error" ? e.name + ": " : "") + (e.message || String(e))).slice(0, 200) : ""; }
+function showError(msg, e) {
+  const box = $("errbox"); if (!box) { toast(msg, 8000); return; }
+  box.querySelector(".msg").textContent = msg; box.querySelector(".det").textContent = errText(e);
+  box.classList.remove("hide");
+}
+async function addFiles(files) {
+  let added = 0;
+  for (const f of files) {
+    toast("「" + f.name + "」を読み込み中…", 120000);
+    let step = "ファイルを読む";
+    try {
+      const buf = f.arrayBuffer ? await f.arrayBuffer() : await new Response(f).arrayBuffer();
+      if (!buf || !buf.byteLength) throw new Error("ファイルが空でした（iCloudからまだダウンロードされていないかもしれません）");
+      step = "PDFを開く";
+      const p = await openPdf(buf);
+      let thumb = ""; try { thumb = await withTimeout(makeThumb(p), 20000); } catch {}
+      step = "端末に保存する";
+      const id = newId();
+      await putFile(id, buf);
+      await putDoc({ id, name: f.name.replace(/\.pdf$/i, ""), added: Date.now(), opened: 0, pages: p.numPages, thumb, masks: [], pageData: {} });
+      added++;
+    } catch (e) {
+      const why = /Password/.test(e && e.name || "") ? "パスワード付きのPDFは開けません" : /InvalidPDF/.test(e && e.name || "") ? "PDFではないか、壊れているようです" : "「" + step + "」ところで止まりました";
+      showError("「" + f.name + "」を追加できませんでした。" + why, e);
+    }
+  }
+  try { docs = await getAllDocs(); } catch (e) { showError("本棚を読み込めませんでした", e); }
+  renderShelf();
+  if (added) toast(added + "冊を本棚に追加しました"); else $("toast").classList.add("hide");
 }
 async function makeThumb(p) {
   const pg = await p.getPage(1); const vp0 = pg.getViewport({ scale: 1 });
@@ -661,7 +705,7 @@ async function openDoc(id) {
   cur.pageData = cur.pageData || {}; cur.masks = cur.masks || []; cur.bookmarks = cur.bookmarks || [];
   sess = null; thumbs.clear(); pageAR = 0;
   for (const [p, d] of Object.entries(cur.pageData)) if (d.chars) { await putChars(cur.id, p, d.chars); dirty = true; }
-  pdf = await pdfjsLib.getDocument({ data: buf.slice(0) }).promise;
+  pdf = await openPdf(buf);
   cur.pages = pdf.numPages; cur.opened = Date.now(); touch();
   $("docTitle").textContent = cur.name; $("pageCount").textContent = pdf.numPages;
   $("shelf").classList.add("hide"); $("reader").classList.remove("hide");
@@ -1588,7 +1632,7 @@ async function syncAnki() {
       let docPdf = null;
       // 1) new masks -> new cards
       for (const m of masks.filter(m => !(m.anki && m.anki.noteId))) {
-        if (!docPdf) docPdf = await pdfjsLib.getDocument({ data: (await getFile(doc.id)).slice(0) }).promise;
+        if (!docPdf) docPdf = await openPdf(await getFile(doc.id));
         say("カード作成中… " + doc.name + " p." + m.page);
         const img = await cardImages(doc, docPdf, m);
         const qn = "prn_" + m.id + "_q.jpg", an = "prn_" + m.id + "_a.jpg";
@@ -1661,7 +1705,7 @@ async function collectOps(say) {
     for (const m of doc.masks || []) {
       if (m.anki && m.anki.noteId) continue;            // already synced directly with Anki on this PC
       if (!m.relayPushed) {
-        if (!docPdf) docPdf = await pdfjsLib.getDocument({ data: (await getFile(doc.id)).slice(0) }).promise;
+        if (!docPdf) docPdf = await openPdf(await getFile(doc.id));
         say("カードの画像を作成中… " + doc.name + " p." + m.page);
         const img = await cardImages(doc, docPdf, m);
         ops.push({ id: newId(), t: "add", maskId: m.id, deck: settings.deck, q: img.q, a: img.a, text: m.text, memo: m.memo, src: doc.name + " p." + m.page });
@@ -1760,6 +1804,10 @@ async function importAll(file) {
 
 /* ---------------- wiring ---------------- */
 $("addPdf").onclick = () => $("fileIn").click();
+$("errClose").onclick = () => $("errbox").classList.add("hide");
+const quietErr = m => /RenderingCancelled|ResizeObserver|AbortError|cancel/i.test(m || "");
+window.addEventListener("error", e => { if (!quietErr(e.message)) showError("思わぬエラーが起きました", e.error || { message: e.message }); });
+window.addEventListener("unhandledrejection", e => { const r = e.reason; if (!quietErr(r && (r.name + " " + r.message))) showError("思わぬエラーが起きました", r); });
 $("fileIn").onchange = e => { addFiles([...e.target.files]); e.target.value = ""; };
 $("shelfSearch").oninput = renderShelf; $("shelfSort").onchange = renderShelf;
 $("backBtn").onclick = showShelf;
@@ -1832,7 +1880,7 @@ document.addEventListener("visibilitychange", () => { if (document.hidden) saveC
 $("viewer").addEventListener("click", e => { if (mode === "study" && openMask && !e.target.closest(".mask")) { openMask = null; hideBar(); drawMasks(); } });
 
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(() => {});
-openDB().then(showShelf);
+dbReady().then(showShelf).catch(e => showError("端末の保存場所（IndexedDB）を開けませんでした。プライベートブラウズでは使えません", e));
 </script>
 </body>
 </html>
