@@ -262,6 +262,65 @@ dialog{background:var(--panel);color:var(--ink)}
   #topbar .title{max-width:40vw}
   #modes button{padding:6px 8px;font-size:13px}
 }
+
+/* v5: floating tool palette, popovers next to masks, handles, scratch pen, pinch */
+#modes{display:none!important}
+#viewer{touch-action:pan-x pan-y}
+#pagewrap{padding-bottom:140px;transform-origin:0 0}
+#actionbar{bottom:calc(96px + env(safe-area-inset-bottom))}
+#toolopts:empty{display:none}
+#palette{position:fixed;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:25;background:rgba(255,255,255,.97);color:#1f2937;border-radius:22px;
+  box-shadow:0 6px 24px rgba(0,0,0,.22),0 0 0 1px rgba(0,0,0,.06);padding:4px 8px 6px;display:flex;flex-direction:column;align-items:center;gap:4px;max-width:calc(100vw - 12px);-webkit-user-select:none;user-select:none;touch-action:manipulation}
+#palette .grip{width:44px;height:14px;border:none;background:transparent;padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer;min-height:0}
+#palette .grip::before{content:"";width:38px;height:5px;border-radius:3px;background:#cbd5e1}
+#palette .row{display:flex;align-items:center;gap:2px;overflow-x:auto;max-width:100%;scrollbar-width:none}
+#palette .tl{position:relative;width:46px;height:46px;border:none;background:transparent;border-radius:13px;font-size:21px;display:flex;align-items:center;justify-content:center;padding:0 0 9px;flex:none;color:inherit;min-height:0}
+#palette .tl.on{background:#dbe7ff;box-shadow:inset 0 0 0 2px #2563eb}
+#palette .tl small{position:absolute;bottom:3px;left:0;right:0;font-size:9px;line-height:1;text-align:center;opacity:.8;white-space:nowrap}
+#palette .tl .cbar{position:absolute;left:12px;right:12px;bottom:15px;height:3px;border-radius:2px;background:var(--c)}
+#palette .sep{width:1px;height:30px;background:#e2e8f0;margin:0 3px;flex:none}
+#palette .opts{display:flex;align-items:center;gap:4px;flex-wrap:wrap;justify-content:center;font-size:12px;padding:0 2px}
+#palette .opts:empty{display:none}
+#palette .dot{width:28px;height:28px;border-radius:50%;background:var(--c);border:3px solid #fff;box-shadow:0 0 0 1px #cbd5e1;flex:none;padding:0;margin:0 1px;min-height:0}
+#palette .dot.on{box-shadow:0 0 0 2.5px #2563eb}
+#palette .wd{width:32px;height:32px;border:none;background:transparent;border-radius:10px;display:flex;align-items:center;justify-content:center;flex:none;padding:0;color:#1f2937;min-height:0}
+#palette .wd i{display:block;border-radius:50%;background:currentColor}
+#palette .wd.on{background:#dbe7ff}
+#palette .opts input[type=range]{width:96px}
+#palette .opts .txt{border:1px solid #e2e8f0;background:#fff;color:#1f2937;border-radius:10px;padding:5px 9px;font-size:12px;min-height:0}
+#palette .opts .tip{color:#64748b;padding:0 4px}
+#palette .cur{display:none;border:none;background:transparent;font-size:13px;padding:4px 10px;color:inherit;min-height:0}
+#palette.min .row,#palette.min .opts{display:none}
+#palette.min .cur{display:block}
+:root[data-theme=dark] #palette{background:rgba(32,42,54,.97);color:#e2e8ee}
+:root[data-theme=dark] #palette .tl.on,:root[data-theme=dark] #palette .wd.on{background:#25406f}
+:root[data-theme=dark] #palette .wd{color:#e2e8ee}
+.gpop{position:absolute;z-index:8;background:#1f2937;color:#fff;border-radius:14px;padding:6px;display:flex;flex-direction:column;gap:5px;box-shadow:0 8px 26px rgba(0,0,0,.32);pointer-events:auto;-webkit-user-select:none;user-select:none;max-width:300px;touch-action:manipulation}
+.gpop .ans{font-size:13px;padding:2px 4px;word-break:break-all}
+.gpop .ans:empty{display:none}
+.gpop .btns{display:flex;gap:4px}
+.gpop button{border:none;border-radius:10px;padding:5px 0;min-width:54px;flex:1;display:flex;flex-direction:column;align-items:center;font-size:21px;font-weight:700;line-height:1.1;color:#fff;min-height:0}
+.gpop button small{font-size:10px;font-weight:400;opacity:.92}
+.gpop .g1{background:#e5484d}.gpop .g2{background:#e2b203;color:#1f2937}.gpop .g3{background:#22a06b}
+.gpop .gx{background:#374151;flex:0 0 40px;min-width:40px;font-size:16px;justify-content:center}
+.gpop .info{font-size:12px;padding:2px 6px;display:flex;align-items:baseline;gap:8px;white-space:nowrap}
+.gpop .info b{font-size:17px}
+.gpop .row2{display:flex;gap:4px}
+.gpop .row2 button{background:#374151;font-size:13px;font-weight:400;padding:7px 10px}
+.selbox{position:absolute;border:1.5px solid #2563eb;pointer-events:auto;touch-action:none;z-index:7;cursor:move;box-sizing:border-box;background:rgba(37,99,235,.06)}
+.selbox .h{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;display:flex;align-items:center;justify-content:center;touch-action:none}
+.selbox .h::after{content:"";width:12px;height:12px;border-radius:50%;background:#fff;border:2px solid #2563eb;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.selbox .h[data-h=n],.selbox .h[data-h=s]{cursor:ns-resize}.selbox .h[data-h=e],.selbox .h[data-h=w]{cursor:ew-resize}
+.selbox .h[data-h=nw],.selbox .h[data-h=se]{cursor:nwse-resize}.selbox .h[data-h=ne],.selbox .h[data-h=sw]{cursor:nesw-resize}
+.tmpc{pointer-events:none}
+#doneCard{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.35)}
+#doneCard .c{background:#fff;color:#1f2937;border-radius:20px;padding:22px 20px 14px;width:min(320px,90vw);text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+#doneCard h3{margin:0 0 10px;font-size:19px}
+#doneCard p{font-size:13px;color:#64748b;margin:0 0 10px}
+#doneCard .cnt{display:flex;justify-content:center;gap:18px;font-size:19px;margin-bottom:10px}
+#doneCard button{display:block;width:100%;margin-top:8px;padding:11px;border-radius:12px;font-size:15px}
+#doneCard button.red{background:#e5484d;color:#fff;border:none}
+:root[data-theme=dark] #doneCard .c{background:#18202a;color:#e2e8ee}
 </style>
 </head>
 <body>
@@ -328,6 +387,7 @@ dialog{background:var(--panel);color:var(--ink)}
       <div id="maskList"></div>
     </aside>
   </div>
+  <div id="palette"></div>
 </section>
 
 <div id="actionbar" class="hide"></div>
@@ -688,6 +748,9 @@ async function makeThumb(p) {
 let cur = null, pdf = null, page = 1, zoom = 1, mode = "study", selected = null, openMask = null;
 let tracePick = new Set();   // indexes of chars picked by tracing on the current page
 let penColor = "#1f2937", penWidth = 2, eraser = false, marker = false;
+let markerColor = "#fde047", tempColor = "#e5484d", tempWidth = 2, tempAlpha = 1;
+let selMask = null;          // mask showing move/resize handles
+let undoStack = [];          // {p, arr, s} strokes, or {mask}
 let dirty = false;
 
 function pd(p) {   // per-page data
@@ -707,7 +770,7 @@ async function openDoc(id) {
   for (const [p, d] of Object.entries(cur.pageData)) if (d.chars) { await putChars(cur.id, p, d.chars); dirty = true; }
   pdf = await openPdf(buf);
   cur.pages = pdf.numPages; cur.opened = Date.now(); touch();
-  $("docTitle").textContent = cur.name; $("pageCount").textContent = pdf.numPages;
+  undoStack = []; $("docTitle").textContent = cur.name; $("pageCount").textContent = pdf.numPages;
   $("shelf").classList.add("hide"); $("reader").classList.remove("hide");
   page = Math.min(cur.lastPage || 1, pdf.numPages); zoom = 1; selected = null; openMask = null;
   $("searchIn").value = ""; $("searchRes").innerHTML = "";
@@ -720,11 +783,11 @@ let vpW = 0, vpH = 0, renderGen = 0;
 const stages = []; let L = null;          // L = the active stage (its page is `page`)
 function makeStage(i) {
   const el = document.createElement("div"); el.className = "stage"; el.dataset.i = i;
-  el.innerHTML = '<canvas class="pdfc"></canvas><canvas class="inkc"></canvas><canvas class="livec"></canvas><div class="hl"></div><div class="masks"></div>' +
+  el.innerHTML = '<canvas class="pdfc"></canvas><canvas class="inkc"></canvas><div class="hl"></div><div class="masks"></div><canvas class="tmpc"></canvas><canvas class="livec"></canvas>' +
     '<div class="ovl"><div class="draft hide"></div><div class="ering hide"></div></div><div class="stickies"></div>';
   const q = c => el.querySelector("." + c);
-  const S = { i, el, page: 0, w: 0, h: 0, pdfc: q("pdfc"), inkc: q("inkc"), livec: q("livec"), hl: q("hl"), masks: q("masks"), overlay: q("ovl"), draft: q("draft"), ring: q("ering"), stickies: q("stickies"), task: null };
-  if (i === 0) { el.id = "stage"; for (const k of ["pdfc", "inkc", "livec", "hl", "masks", "stickies"]) S[k].id = k; S.overlay.id = "overlay"; S.draft.id = "draft"; S.ring.id = "eraserRing"; }
+  const S = { i, el, page: 0, w: 0, h: 0, pdfc: q("pdfc"), inkc: q("inkc"), livec: q("livec"), tmpc: q("tmpc"), hl: q("hl"), masks: q("masks"), overlay: q("ovl"), draft: q("draft"), ring: q("ering"), stickies: q("stickies"), task: null };
+  if (i === 0) { el.id = "stage"; for (const k of ["pdfc", "inkc", "livec", "tmpc", "hl", "masks", "stickies"]) S[k].id = k; S.overlay.id = "overlay"; S.draft.id = "draft"; S.ring.id = "eraserRing"; }
   S.overlay.classList.toggle("pass", mode === "study");
   return S;
 }
@@ -755,7 +818,7 @@ async function goPage(p) {
 function activate(S) {
   if (!S || S === L) return;
   if (st) return;
-  tracePick.clear(); openMask = null; hideBar();
+  tracePick.clear(); openMask = null; hideBar(); closePop(); clearSel();
   const old = L; useStage(S); if (old) { old.hl.innerHTML = ""; }
   stages.forEach(x => x.el.classList.toggle("act", x === L));
   cur.lastPage = page; $("pageIn").value = page; touch(); drawPill();
@@ -764,7 +827,7 @@ function activate(S) {
 async function render() {
   if (!pdf) return;
   const gen = ++renderGen;
-  tracePick.clear(); openMask = null; hideBar();
+  tracePick.clear(); openMask = null; hideBar(); closePop(); clearSel();
   const pages = spreadOf(page), rtl = settings.binding === "right";
   const order = rtl ? pages.slice().reverse() : pages;
   while (stages.length < 2) stages.push(makeStage(stages.length));
@@ -785,7 +848,7 @@ async function render() {
   await Promise.all(order.map(async (p, k) => {
     const S = want[k], pg = pgs[k], vp = pg.getViewport({ scale });
     S.page = p; S.w = vp.width; S.h = vp.height;
-    for (const c of [S.pdfc, S.inkc, S.livec]) {
+    for (const c of [S.pdfc, S.inkc, S.livec, S.tmpc]) {
       c.width = Math.floor(vp.width * dpr); c.height = Math.floor(vp.height * dpr);
       c.style.width = vp.width + "px"; c.style.height = vp.height + "px";
     }
@@ -890,10 +953,11 @@ async function ocrAll() {
 /* ---------- modes & tool options ---------- */
 function setMode(m) {
   if (m !== "study" && sess) sess = null;
-  mode = m; tracePick.clear(); openMask = null; hideBar();
+  mode = m; tracePick.clear(); openMask = null; hideBar(); closePop(); clearSel();
   document.querySelectorAll("#modes button").forEach(b => b.classList.toggle("on", b.dataset.mode === m));
   for (const S of stages) { S.overlay.classList.toggle("pass", m === "study"); S.overlay.style.cursor = m === "sticky" ? "copy" : "crosshair"; }
   if (pdf) { drawHL(); drawMasks(); drawToolopts(); }
+  drawPalette();
 }
 function drawToolopts() {
   const o = $("toolopts"); const d = pd(); const noText = d.chars && !d.chars.length;
@@ -922,7 +986,9 @@ function drawToolopts() {
     $("ocr1").onclick = () => ocrPage(page, "", true).then(() => { drawHL(); drawToolopts(); }).catch(e => toast(e.message, 5000));
     $("ocrA").onclick = () => ocrAll();
     if ($("penOnlyB")) $("penOnlyB").onchange = e => { settings.penOnly = e.target.checked; saveSettings(); };
-  } else if (mode === "pen") {
+  } else if (mode === "pen" || mode === "temp") {
+    o.innerHTML = "";
+  } else if (false) {
     const cols = ["#1f2937", "#e5484d", "#2563eb", "#16a34a"];
     o.innerHTML = cols.map(c => '<button class="swatch' + (!eraser && !marker && penColor === c ? " on" : "") + '" style="--c:' + c + '" data-c="' + c + '"></button>').join("") +
       '<button class="swatch' + (marker ? " on" : "") + '" style="--c:#fde047" data-m="1" title="マーカー"></button>' +
@@ -945,7 +1011,9 @@ function drawInk() {
   const c = L.inkc, g = c.getContext("2d");
   g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height);
   paintStrokes(inkCtx(), pd().strokes, vpW, vpH);
+  const t = L.tmpc; if (t) { const tg = t.getContext("2d"); tg.setTransform(1, 0, 0, 1, 0, 0); tg.clearRect(0, 0, t.width, t.height); paintStrokes(tmpCtx(), pd().temp || [], vpW, vpH); }
 }
+function tmpCtx() { const c = L.tmpc, dpr = c.width / vpW; const g = c.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); return g; }
 function paintStrokes(g, strokes, W, H, ox, oy) {
   for (const s of strokes) paintStroke(g, s, W, H, ox, oy);
 }
@@ -960,6 +1028,7 @@ function paintStroke(g, s, W, H, ox, oy) {
   if (!out.length) return;
   g.save(); g.fillStyle = s.c;
   if (s.m) { g.globalAlpha = 0.4; g.globalCompositeOperation = "multiply"; }
+  else if (s.a && s.a < 1) g.globalAlpha = s.a;
   g.beginPath(); g.moveTo(out[0][0], out[0][1]);
   for (let i = 1; i < out.length; i++) { const a = out[i], b = out[(i + 1) % out.length]; g.quadraticCurveTo(a[0], a[1], (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); }
   g.closePath(); g.fill(); g.restore();
@@ -998,7 +1067,12 @@ function drawMasksOne(S) {
       Object.assign(ri.style, { left: r[0] * 100 + "%", top: r[1] * 100 + "%", width: r[2] * 100 + "%", height: r[3] * 100 + "%" });
       e.appendChild(ri);
     }
-    e.onclick = ev => { ev.stopPropagation(); activate(S); if (mode === "study") revealMask(m.id); else selectMask(m.id); };
+    e.onclick = ev => { ev.stopPropagation(); if (e.lp) { e.lp = false; return; } activate(S); if (mode === "study") revealMask(m.id); else selectMask(m.id); };
+    e.addEventListener("pointerdown", ev => { if (mode !== "study") return; const x = ev.clientX, y = ev.clientY;
+      clearTimeout(e.lpT); e.lpT = setTimeout(() => { e.lp = true; activate(S); maskMenu(m); if (navigator.vibrate) navigator.vibrate(10); }, 550);
+      const stop = () => { clearTimeout(e.lpT); window.removeEventListener("pointerup", stop); window.removeEventListener("pointermove", mv); };
+      const mv = q => { if (Math.abs(q.clientX - x) + Math.abs(q.clientY - y) > 10) stop(); };
+      window.addEventListener("pointerup", stop); window.addEventListener("pointermove", mv); });
     box.appendChild(e);
   }
   // masks only take taps in study mode; other modes hit-test through the overlay
@@ -1060,7 +1134,7 @@ function deleteMask(m) {
   cur.masks = cur.masks.filter(x => x !== m);
   if (m.anki && m.anki.noteId) { settings.ankiDeleted.push(m.anki.noteId); saveSettings(); }
   if (m.relayPushed) { settings.relayDeleted.push(m.id); saveSettings(); }
-  lastDeleted = m; selected = null; openMask = null; touch(); drawMasks(); drawSide(); drawToolopts();
+  lastDeleted = m; selected = null; openMask = null; closePop(); clearSel(); touch(); drawMasks(); drawSide(); drawToolopts();
   showBar('<span>マスクを消しました' + (m.anki && m.anki.noteId ? "（次の同期で Anki のカードも消えます）" : "") + '</span><button id="undoDel">元に戻す</button>');
   $("undoDel").onclick = () => {
     if (!lastDeleted) return; cur.masks.push(lastDeleted);
@@ -1072,15 +1146,88 @@ function deleteMask(m) {
 }
 // Tapping a mask while editing: offer to delete it
 function maskMenu(m) {
-  selected = m.id; drawMasks(); drawSide();
-  showBar('<span class="ans"></span><button id="mmDel">🗑 このマスクを消す</button><button id="mmClose">閉じる</button>');
-  $("actionbar").querySelector(".ans").textContent = m.text || "（図・範囲のマスク）";
-  $("mmDel").onclick = () => deleteMask(m);
-  $("mmClose").onclick = () => { selected = null; hideBar(); drawMasks(); drawSide(); };
+  hideBar(); openMask = null; selected = m.id; selMask = m.id; drawMasks(); drawSide(); drawSel(); showInfoPop(m);
+}
+function unselect() { const had = selected || selMask || openMask; selected = null; selMask = null; openMask = null; closePop(); clearSel(); if (had) { drawMasks(); drawSide(); } }
+function maskBox(m) {
+  if (m.poly) { const xs = m.poly.map(q => q[0]), ys = m.poly.map(q => q[1]); return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]; }
+  return [Math.min(...m.rects.map(r => r[0])), Math.min(...m.rects.map(r => r[1])), Math.max(...m.rects.map(r => r[0] + r[2])), Math.max(...m.rects.map(r => r[1] + r[3]))];
+}
+function closePop() { document.querySelectorAll(".gpop").forEach(e => e.remove()); }
+function clearSel() { selMask = null; document.querySelectorAll(".selbox").forEach(e => e.remove()); }
+// a small card right next to the mask (below it, or above when there is no room)
+function placePop(m, html, gap) {
+  closePop();
+  const S = stageOf(m.page) || L, el = document.createElement("div"); el.className = "gpop"; el.innerHTML = html;
+  ["pointerdown", "touchstart", "click"].forEach(t => el.addEventListener(t, e => e.stopPropagation(), { passive: true }));
+  S.el.appendChild(el);
+  const b = maskBox(m), W = S.w, H = S.h, pw = el.offsetWidth, ph = el.offsetHeight; gap = gap || 8;
+  const x = Math.max(4, Math.min(W - pw - 4, (b[0] + b[2]) / 2 * W - pw / 2));
+  let y = b[3] * H + gap;
+  if (y + ph > H - 4 && b[1] * H - ph - gap > 4) y = b[1] * H - ph - gap;
+  el.style.left = x + "px"; el.style.top = y + "px";
+  return el;
+}
+function showInfoPop(m) {
+  const now = Date.now(), r = m.card && m.card.reps ? Math.round(retr(m.card, now) * 100) : null;
+  const el = placePop(m, '<div class="info">' + (r == null ? "<span>まだ解いていません</span>" : "<span>思い出せる確率</span><b>" + r + "%</b>" +
+      '<span>次 ' + new Date(m.card.due).toLocaleDateString("ja-JP", { month: "numeric", day: "numeric" }) + "</span>") + "</div>" +
+    '<div class="ans"></div><div class="row2"><button class="ok" style="flex:1">完了</button><button class="del">🗑 消す</button></div>', 16);
+  el.querySelector(".ans").textContent = m.text || "";
+  el.querySelector(".del").onclick = () => deleteMask(m);
+  el.querySelector(".ok").onclick = () => unselect();
+}
+// move / resize handles
+function drawSel() {
+  document.querySelectorAll(".selbox").forEach(e => e.remove());
+  const m = cur && cur.masks.find(x => x.id === selMask); if (!m) return;
+  const S = stageOf(m.page); if (!S) return;
+  const el = document.createElement("div"); el.className = "selbox";
+  const HS = [["nw", 0, 0], ["n", .5, 0], ["ne", 1, 0], ["e", 1, .5], ["se", 1, 1], ["s", .5, 1], ["sw", 0, 1], ["w", 0, .5]];
+  el.innerHTML = HS.map(h => '<div class="h" data-h="' + h[0] + '" style="left:' + h[1] * 100 + "%;top:" + h[2] * 100 + '%"></div>').join("");
+  const place = () => { const b = maskBox(m); Object.assign(el.style, { left: b[0] * 100 + "%", top: b[1] * 100 + "%", width: (b[2] - b[0]) * 100 + "%", height: (b[3] - b[1]) * 100 + "%" }); };
+  place(); S.el.appendChild(el);
+  let drag = null;
+  el.addEventListener("touchstart", e => e.preventDefault(), { passive: false });
+  el.addEventListener("pointerdown", e => {
+    e.stopPropagation(); e.preventDefault(); closePop();
+    drag = { id: e.pointerId, h: (e.target.dataset && e.target.dataset.h) || "move", x: e.clientX, y: e.clientY, b0: maskBox(m),
+             rects: m.rects.map(r => r.slice()), poly: m.poly && m.poly.map(q => q.slice()), moved: false };
+    try { el.setPointerCapture(e.pointerId); } catch {}
+  });
+  el.addEventListener("pointermove", e => {
+    if (!drag || e.pointerId !== drag.id) return;
+    let dx = (e.clientX - drag.x) / S.w, dy = (e.clientY - drag.y) / S.h, [x0, y0, x1, y1] = drag.b0; const h = drag.h, MIN = 0.008;
+    if (h === "move") { dx = Math.max(-x0, Math.min(1 - x1, dx)); dy = Math.max(-y0, Math.min(1 - y1, dy)); x0 += dx; x1 += dx; y0 += dy; y1 += dy; }
+    else {
+      if (h.includes("w")) x0 = Math.min(x1 - MIN, Math.max(0, x0 + dx));
+      if (h.includes("e")) x1 = Math.max(x0 + MIN, Math.min(1, x1 + dx));
+      if (h.includes("n")) y0 = Math.min(y1 - MIN, Math.max(0, y0 + dy));
+      if (h.includes("s")) y1 = Math.max(y0 + MIN, Math.min(1, y1 + dy));
+    }
+    const [a0, b0, a1, b1] = drag.b0, sx = (x1 - x0) / ((a1 - a0) || 1e-6), sy = (y1 - y0) / ((b1 - b0) || 1e-6);
+    const fx = x => x0 + (x - a0) * sx, fy = y => y0 + (y - b0) * sy;
+    m.rects = drag.rects.map(r => [fx(r[0]), fy(r[1]), r[2] * sx, r[3] * sy]);
+    if (drag.poly) m.poly = drag.poly.map(q => [+fx(q[0]).toFixed(4), +fy(q[1]).toFixed(4)]);
+    drag.moved = true; place(); drawMasks();
+  });
+  const up = e => {
+    if (!drag || e.pointerId !== drag.id) return; const moved = drag.moved; drag = null;
+    if (moved) {
+      m.rects = m.rects.map(r => r.map(v => +v.toFixed(4)));
+      const ch = (pd(m.page).chars) || [];
+      if (ch.length) { const t = ch.filter(c => { const p = [c[1] + c[3] / 2, c[2] + c[4] / 2]; return maskHit(m, p); }).map(c => c[0]).join(""); if (t) m.text = t; }
+      if (m.anki && m.anki.noteId) m.anki.img = true;
+      touch(); drawSide();
+    }
+    showInfoPop(m);
+  };
+  el.addEventListener("pointerup", up); el.addEventListener("pointercancel", up);
 }
 
 /* ---------- pointer input on the page ---------- */
 let st = null;                    // the stroke / gesture in progress
+let pinch = null;                 // two-finger zoom in progress
 function pointInPoly(p, poly) {
   let inside = false;
   for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
@@ -1123,25 +1270,29 @@ function maskHit(m, p) {
 
   ov.addEventListener("pointerdown", e => {
     if (!pdf || mode === "study") return;
-    if (e.pointerType === "pen" && !settings.penSeen) { settings.penSeen = true; settings.penOnly = true; saveSettings(); drawToolopts(); toast("ペンを見つけました。これからはペンで書いて、指でスクロールします（設定で変えられます）", 4000); }
+    if (e.pointerType === "pen" && !settings.penSeen) { settings.penSeen = true; settings.penOnly = true; saveSettings(); drawToolopts(); drawPalette(); toast("ペンを見つけました。これからはペンで書いて、指でスクロールします（設定で変えられます）", 4000); }
     if (e.pointerType === "touch" && fingerPans()) {
       if (st) return;                                    // palm while writing
       pan = { id: e.pointerId, x: e.clientX, y: e.clientY, sl: viewer.scrollLeft, stp: viewer.scrollTop };
       cap(e.pointerId); return;
     }
+    if (pinch) return;
+    if (e.pointerType === "touch" && st && st.touch) { st = null; clearLive(); stages.forEach(S => S.draft.classList.add("hide")); return; }   // 2nd finger: a pinch is coming
     if (st) finish(st, st.pts[st.pts.length - 1]);       // a lost pointerup: close it and go on
     const p = pos(e);
-    st = { pts: [p], start: p, id: e.pointerId, moved: false, erase: mode === "pen" && (eraser || (e.buttons & 32) === 32) };
+    st = { pts: [p], start: p, id: e.pointerId, moved: false, touch: e.pointerType === "touch", erase: (mode === "pen" || mode === "temp") && ((mode === "pen" && eraser) || (e.buttons & 32) === 32) };
     cap(e.pointerId);
-    if (mode === "pen") {
-      if (st.erase) { eraseAt(p, p); showRing(e, true); }
-      else { st.stroke = { c: marker ? "#fde047" : penColor, w: penWidth, m: marker ? 1 : 0, pr: e.pointerType === "pen" ? 1 : 0, p: [[p[0], p[1], prs(e)]] }; kickLive(); }
+    if (mode === "pen" || mode === "temp") {
+      if (st.erase) { st.erasedAny = false; showRing(e, true); }
+      else if (mode === "temp") { st.stroke = { c: tempColor, w: tempWidth, a: tempAlpha, pr: e.pointerType === "pen" ? 1 : 0, p: [[p[0], p[1], prs(e)]] }; kickLive(); }
+      else { st.stroke = { c: marker ? markerColor : penColor, w: marker ? Math.max(2, penWidth) : penWidth, m: marker ? 1 : 0, pr: e.pointerType === "pen" ? 1 : 0, p: [[p[0], p[1], prs(e)]] }; kickLive(); }
     }
     e.preventDefault();
   });
   ov.addEventListener("pointermove", e => {
     if (pan && e.pointerId === pan.id) { if (Math.abs(e.clientX - pan.x) + Math.abs(e.clientY - pan.y) > 8) pan.moved = true;
       viewer.scrollLeft = pan.sl - (e.clientX - pan.x); viewer.scrollTop = pan.stp - (e.clientY - pan.y); return; }
+    if (pinch) return;
     if (mode === "pen" && eraser && !st && e.pointerType !== "touch") showRing(e, true);
     if (!st || e.pointerId !== st.id) return;
     const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
@@ -1150,7 +1301,7 @@ function maskHit(m, p) {
       if (Math.hypot(p[0] - last[0], p[1] - last[1]) < 0.0004) continue;
       st.moved = true; st.pts.push(p);
       if (mode === "trace") pickAlong(last, p, true);
-      else if (mode === "pen") {
+      else if (mode === "pen" || mode === "temp") {
         if (st.erase) { eraseAt(last, p); showRing(ce, true); }
         else st.stroke.p.push([p[0], p[1], prs(ce)]);
       }
@@ -1158,17 +1309,31 @@ function maskHit(m, p) {
     if (mode === "trace") drawHL();
     else if (mode === "rect") { const p = st.pts[st.pts.length - 1], d = L.draft; d.classList.remove("hide");
       Object.assign(d.style, { left: Math.min(st.start[0], p[0]) * 100 + "%", top: Math.min(st.start[1], p[1]) * 100 + "%", width: Math.abs(p[0] - st.start[0]) * 100 + "%", height: Math.abs(p[1] - st.start[1]) * 100 + "%" }); }
-    else if (mode === "pen" || mode === "lasso") kickLive();
+    else if (mode === "pen" || mode === "temp" || mode === "lasso") kickLive();
   });
   ov.addEventListener("pointerout", () => { if (!st) showRing(null, false); });
+  // a tap (no movement): masks answer or get handles, empty paper closes what is open
+  function tapAt(p) {
+    const m = maskAt(p);
+    if (!m) { unselect(); return false; }
+    if (mode === "trace" || mode === "rect" || mode === "lasso") { if (selMask === m.id) unselect(); else maskMenu(m); }
+    else { clearSel(); revealMask(m.id); }
+    return true;
+  }
   function finish(s, p) {
     st = null; stages.forEach(S => S.draft.classList.add("hide")); showRing(null, false);
+    if ((mode === "pen" || mode === "temp") && !s.moved) {
+      clearLive();
+      if (s.erase) { eraseAt(p, p); return; }
+      if (tapAt(p)) return;
+    }
+    if (s.moved && (openMask || selMask)) unselect();
     if (mode === "trace") {
-      if (!s.moved) { const m = maskAt(p); if (m) { maskMenu(m); return; } pickAlong(p, p); }
+      if (!s.moved) { if (tapAt(p)) return; pickAlong(p, p); }
       showTraceBar();
     } else if (mode === "rect") {
       const x = Math.min(s.start[0], p[0]), y = Math.min(s.start[1], p[1]), w = Math.abs(p[0] - s.start[0]), h = Math.abs(p[1] - s.start[1]);
-      if (w < 0.01 || h < 0.006) { const m = maskAt(p); if (m) maskMenu(m); return; }
+      if (w < 0.01 || h < 0.006) { tapAt(p); return; }
       const ch = pd().chars || [];
       const inside = ch.filter(c => c[1] + c[3] / 2 > x && c[1] + c[3] / 2 < x + w && c[2] + c[4] / 2 > y && c[2] + c[4] / 2 < y + h).map(c => c[0]).join("");
       addMask([[x, y, w, h]], inside);
@@ -1176,13 +1341,17 @@ function maskHit(m, p) {
       clearLive();
       const xs = s.pts.map(q => q[0]), ys = s.pts.map(q => q[1]);
       const x = Math.min(...xs), y = Math.min(...ys), w = Math.max(...xs) - x, h = Math.max(...ys) - y;
-      if (!s.moved || w < 0.01 || h < 0.006) { const m = maskAt(p); if (m) maskMenu(m); return; }
+      if (!s.moved || w < 0.01 || h < 0.006) { tapAt(p); return; }
       const poly = []; for (const q of s.pts) { const l = poly[poly.length - 1]; if (!l || Math.hypot(q[0] - l[0], q[1] - l[1]) > 0.003) poly.push([+q[0].toFixed(4), +q[1].toFixed(4)]); }
       const ch = pd().chars || [];
       const inside = ch.filter(c => pointInPoly([c[1] + c[3] / 2, c[2] + c[4] / 2], poly)).map(c => c[0]).join("");
       addMask([[x, y, w, h]], inside, poly);
-    } else if (mode === "pen") {
-      if (s.stroke) { pd().strokes.push(s.stroke); paintStroke(inkCtx(), s.stroke, vpW, vpH); clearLive(); }
+    } else if (mode === "pen" || mode === "temp") {
+      if (s.stroke) {
+        const arr = mode === "temp" ? "temp" : "strokes", d = pd(); (d[arr] = d[arr] || []).push(s.stroke);
+        paintStroke(mode === "temp" ? tmpCtx() : inkCtx(), s.stroke, vpW, vpH); clearLive();
+        undoStack.push({ p: page, arr, s: s.stroke }); if (undoStack.length > 200) undoStack.shift();
+      }
       touch();
     } else if (mode === "sticky") {
       pd().stickies.push({ id: newId(), x: Math.min(0.85, p[0]), y: Math.min(0.9, p[1]), t: "", c: "#fef08a" });
@@ -1190,11 +1359,46 @@ function maskHit(m, p) {
     }
   }
   const end = e => {
-    if (pan && e.pointerId === pan.id) { const tap = !pan.moved; pan = null; if (tap && mode === "sticky") finish({ pts: [pos(e)], start: pos(e), moved: false }, pos(e)); return; }
+    if (pan && e.pointerId === pan.id) { const tap = !pan.moved; pan = null;
+      if (tap && mode === "sticky") finish({ pts: [pos(e)], start: pos(e), moved: false }, pos(e));
+      else if (tap) tapAt(pos(e));
+      return; }
     if (!st || e.pointerId !== st.id) return;
     finish(st, pos(e));
   };
   ov.addEventListener("pointerup", end); ov.addEventListener("pointercancel", end);
+
+  // two-finger pinch: scale the pages live, then render sharp at the new size
+  const tdist = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+  viewer.addEventListener("touchstart", e => {
+    if (!pdf || e.touches.length !== 2) return;
+    e.preventDefault();
+    if (st && st.touch) { st = null; clearLive(); stages.forEach(S => S.draft.classList.add("hide")); }
+    pan = null;
+    const t = e.touches, r = viewer.getBoundingClientRect();
+    const fx = (t[0].clientX + t[1].clientX) / 2 - r.left, fy = (t[0].clientY + t[1].clientY) / 2 - r.top;
+    pinch = { d0: tdist(t) || 1, fx, fy, sl: viewer.scrollLeft, stp: viewer.scrollTop, k: 1, mx: fx, my: fy };
+    wrap.style.transformOrigin = (fx + viewer.scrollLeft) + "px " + (fy + viewer.scrollTop) + "px";
+  }, { passive: false });
+  viewer.addEventListener("touchmove", e => {
+    if (!pinch) return; e.preventDefault();
+    if (e.touches.length < 2) return;
+    const t = e.touches, r = viewer.getBoundingClientRect();
+    pinch.k = Math.max(0.5 / zoom, Math.min(5 / zoom, tdist(t) / pinch.d0));
+    pinch.mx = (t[0].clientX + t[1].clientX) / 2 - r.left; pinch.my = (t[0].clientY + t[1].clientY) / 2 - r.top;
+    wrap.style.transform = "translate(" + (pinch.mx - pinch.fx) + "px," + (pinch.my - pinch.fy) + "px) scale(" + pinch.k + ")";
+  }, { passive: false });
+  const pinchEnd = async e => {
+    if (!pinch || e.touches.length >= 2) return;
+    const P = pinch; pinch = null;
+    wrap.style.transform = "";
+    if (Math.abs(P.k - 1) < 0.03) return;
+    zoom = Math.max(0.5, Math.min(5, zoom * P.k));
+    await render();
+    viewer.scrollLeft = (P.sl + P.fx) * P.k - P.mx; viewer.scrollTop = (P.stp + P.fy) * P.k - P.my;
+  };
+  viewer.addEventListener("touchend", pinchEnd); viewer.addEventListener("touchcancel", pinchEnd);
+  document.addEventListener("gesturestart", e => e.preventDefault());
 })();
 
 function pickAlong(a, b, noDraw) {
@@ -1214,9 +1418,14 @@ function segDist(px, py, ax, ay, bx, by) {
   return Math.hypot(px - ax - t * dx, py - ay - t * dy);
 }
 function eraseAt(a, b) {
-  const d = pd(); let changed = false; const out = [];
+  const d = pd(); let any = false;
+  for (const arr of ["strokes", "temp"]) { if (!d[arr] || !d[arr].length) continue; const r = eraseIn(d[arr], a, b); if (r) { d[arr] = r; any = true; } }
+  if (any) { touch(); drawInk(); }
+}
+function eraseIn(list, a, b) {
+  let changed = false; const out = [];
   const ax = a[0] * vpW, ay = a[1] * vpH, bx = b[0] * vpW, by = b[1] * vpH;
-  for (const s of d.strokes) {
+  for (const s of list) {
     const pts = s.p.map(q => [q[0] * vpW, q[1] * vpH]);
     const near = i => segDist(pts[i][0], pts[i][1], ax, ay, bx, by) < ERASE_PX;
     const segHit = i => segDist(ax, ay, pts[i - 1][0], pts[i - 1][1], pts[i][0], pts[i][1]) < ERASE_PX || segDist(bx, by, pts[i - 1][0], pts[i - 1][1], pts[i][0], pts[i][1]) < ERASE_PX;
@@ -1228,7 +1437,7 @@ function eraseAt(a, b) {
     if (!hit) { out.push(s); continue; }
     changed = true; if (piece.length) out.push(Object.assign({}, s, { p: piece }));
   }
-  if (changed) { d.strokes = out; touch(); drawInk(); }
+  return changed ? out : null;
 }
 function showTraceBar() {
   if (!tracePick.size) { hideBar(); return; }
@@ -1255,7 +1464,7 @@ function pickedText() { const ch = pd().chars; return [...tracePick].sort((a, b)
 function addMask(rects, text, poly) {
   const m = { id: newId(), page, rects, text: text || "", memo: "", card: null, created: Date.now() };
   if (poly) m.poly = poly;
-  cur.masks.push(m); touch(); drawMasks(); drawSide();
+  cur.masks.push(m); undoStack.push({ mask: m }); touch(); drawMasks(); drawSide();
   toast("マスクを作りました" + (text ? "：" + text.slice(0, 20) : ""));
 }
 
@@ -1263,17 +1472,18 @@ function addMask(rects, text, poly) {
 function revealMask(id) {
   const m = cur.masks.find(x => x.id === id); if (!m) return;
   if (openMask === id) { openMask = null; hideBar(); drawMasks(); return; }
+  hideBar(); clearSel();
   openMask = id; selected = id; drawMasks(); drawSide();
   const now = Date.now();
   const lab = g => fmtSpan(schedule(m.card, g, now).due - now);
-  showBar('<span class="ans"></span>' +
-    '<button class="g" data-g="1">×<small>' + lab(1) + '</small></button>' +
-    '<button class="g" data-g="2">△<small>' + lab(2) + '</small></button>' +
-    '<button class="g" data-g="3">○<small>' + lab(3) + "</small></button>" +
-    '<button class="g gx" id="delOpen" title="このマスクを消す">🗑<small>消す</small></button>');
-  $("delOpen").onclick = () => deleteMask(m);
-  $("actionbar").querySelector(".ans").textContent = [m.text, m.memo].filter(Boolean).join(" ／ ");
-  $("actionbar").querySelectorAll(".g[data-g]").forEach(b => b.onclick = () => grade(m, +b.dataset.g));
+  const el = placePop(m, '<div class="ans"></div><div class="btns">' +
+    '<button class="g1" data-g="1">×<small>' + lab(1) + '</small></button>' +
+    '<button class="g2" data-g="2">△<small>' + lab(2) + '</small></button>' +
+    '<button class="g3" data-g="3">○<small>' + lab(3) + "</small></button>" +
+    '<button class="gx" title="このマスクを消す">🗑</button></div>');
+  el.querySelector(".ans").textContent = [m.text, m.memo].filter(Boolean).join(" ／ ");
+  el.querySelector(".gx").onclick = () => deleteMask(m);
+  el.querySelectorAll("[data-g]").forEach(b => b.onclick = () => grade(m, +b.dataset.g));
 }
 function grade(m, g) {
   const now = Date.now();
@@ -1281,7 +1491,8 @@ function grade(m, g) {
   if (m.anki && m.anki.cardId) (m.anki.answers = m.anki.answers || []).push({ g, at: now });
   if (!(m.anki && m.anki.cardId)) (m.relayQ = m.relayQ || []).push(g);
   logReview(g);
-  touch(); openMask = null; hideBar();
+  touch(); openMask = null; selected = null; hideBar(); closePop();
+  if (sess) sess.cnt[g] = (sess.cnt[g] || 0) + 1;
   toast(["", "×", "△", "○"][g] + " 次は " + fmtSpan(m.card.due - now) + "後");
   if (sess && sess.q[sess.i] === m.id) {
     if (g === 1 && (sess.again[m.id] || 0) < 2) { sess.again[m.id] = (sess.again[m.id] || 0) + 1; sess.q.push(m.id); }
@@ -1387,7 +1598,7 @@ function startSession() {
   if (!q.length) { toast("この条件で学ぶマスクはありません"); return; }
   $("studySheet").close();
   if (mode !== "study") setMode("study");
-  sess = { q: q.map(m => m.id), i: 0, done: 0, opts: o, set: new Set(q.map(m => m.id)), again: {} };
+  sess = { q: q.map(m => m.id), i: 0, done: 0, opts: o, set: new Set(q.map(m => m.id)), again: {}, cnt: { 1: 0, 2: 0, 3: 0 } };
   peekAll = false; $("eyeBtn").classList.remove("on");
   sessGo();
 }
@@ -1401,12 +1612,74 @@ async function sessGo() {
   revealPrompt(m);
 }
 function finishSession() {
-  const n = sess ? sess.done : 0; sess = null; drawMasks(); drawToolopts();
-  const done = todayCount(), goal = +settings.dailyGoal || 30;
-  showBar('<span class="ans">おつかれさま！ ' + n + " 回答えました。今日 " + done + " / " + goal + " 件" + (done >= goal ? " 🎉" : "") +
-    '</span><button id="sessMenu">学習メニュー</button><button id="sessClose">閉じる</button>');
-  $("sessMenu").onclick = () => { hideBar(); openStudySheet(); };
-  $("sessClose").onclick = hideBar;
+  const s = sess, n = s ? s.done : 0, c = (s && s.cnt) || { 1: 0, 2: 0, 3: 0 };
+  sess = null; closePop(); drawMasks(); drawToolopts();
+  const done = todayCount(), goal = +settings.dailyGoal || 30, rest = buildQueue(settings.studyOpts).length;
+  showCard("<h3>" + n + "個に答えました" + (done >= goal ? " 🎉" : "") + "</h3>" +
+    '<div class="cnt"><span>○ ' + c[3] + "</span><span>△ " + c[2] + "</span><span>× " + c[1] + "</span></div>" +
+    "<p>今日 " + done + " / " + goal + " 件</p>" +
+    (rest ? '<button class="pri" data-k="more">続ける（あと ' + rest + "個）</button>" : "") +
+    '<button data-k="menu">学習メニュー</button><button data-k="close">閉じる</button>',
+    k => { if (k === "more") startSession(); else if (k === "menu") openStudySheet(); });
+}
+function showCard(html, cb) {
+  const old = $("doneCard"); if (old) old.remove();
+  const w = document.createElement("div"); w.id = "doneCard"; w.innerHTML = '<div class="c">' + html + "</div>"; document.body.appendChild(w);
+  w.onclick = e => { const b = e.target.closest("button"); if (!b && e.target !== w) return; w.remove(); if (cb) cb(b ? b.dataset.k : null); };
+}
+function askConfirm(title, body, ok) {
+  return new Promise(res => showCard("<h3>" + title + "</h3><p>" + body + '</p><button class="red" data-k="ok">' + ok + '</button><button data-k="no">キャンセル</button>', k => res(k === "ok")));
+}
+
+/* ---------- v5: floating tool palette ---------- */
+const TOOLS = [["study", "👆", "タップ"], ["pen", "✒️", "ペン"], ["marker", "🖍️", "マーカー"], ["eraser", "🧽", "消しゴム"], ["temp", "✏️", "一時ペン"],
+               ["lasso", "➰", "投げ縄"], ["rect", "▭", "四角"], ["trace", "〰️", "なぞる"], ["sticky", "🗒️", "付箋"]];
+function curTool() { return mode === "pen" ? (eraser ? "eraser" : marker ? "marker" : "pen") : mode; }
+function setTool(t) {
+  if (t === "pen" || t === "marker" || t === "eraser") { eraser = t === "eraser"; marker = t === "marker"; setMode("pen"); }
+  else setMode(t);
+  if (t === "temp" && !settings.tempTipShown) { settings.tempTipShown = true; saveSettings(); toast("一時ペン：マスクの上にも書ける下書き用のペンです。「すべて消す」でこのPDFの一時ペンだけまとめて消せます", 5000); }
+}
+function undoLast() {
+  const u = undoStack.pop();
+  if (!u) { toast("戻せるものがありません", 1500); return; }
+  if (u.mask) { cur.masks = cur.masks.filter(x => x !== u.mask); unselect(); drawMasks(); drawSide(); toast("マスクを取り消しました", 1500); }
+  else { const d = cur.pageData[u.p]; if (d && d[u.arr]) d[u.arr] = d[u.arr].filter(x => x !== u.s);
+    if (u.p !== page && !stageOf(u.p)) goPage(u.p); else eachStage(drawInk); }
+  touch();
+}
+async function clearTemp() {
+  if (!await askConfirm("このPDFの一時ペンを全部消しますか？", "すべてのページの一時ペンの線が消えます。ふつうのペンの線とマスクはそのまま残ります。", "消す")) return;
+  for (const d of Object.values(cur.pageData)) if (d.temp) d.temp = [];
+  undoStack = undoStack.filter(u => u.arr !== "temp"); touch(); eachStage(drawInk); toast("一時ペンを消しました");
+}
+function drawPalette() {
+  const P = $("palette"); if (!P) return;
+  P.classList.toggle("min", !!settings.palMin);
+  const t = curTool(), info = TOOLS.find(x => x[0] === t) || TOOLS[0];
+  const col = t === "pen" ? penColor : t === "marker" ? markerColor : t === "temp" ? tempColor : "";
+  let h = '<button class="grip" title="たたむ／ひらく"></button><button class="cur">' + info[1] + " " + info[2] + " ▴</button>" +
+    '<div class="row">' + TOOLS.map(x => '<button class="tl' + (x[0] === t ? " on" : "") + '" data-t="' + x[0] + '" title="' + x[2] + '">' + x[1] +
+      (x[0] === t && col ? '<span class="cbar" style="--c:' + col + '"></span>' : "") + "<small>" + x[2] + "</small></button>").join("") +
+    '<span class="sep"></span><button class="tl" data-u="1" title="ひとつ戻す">↶<small>戻す</small></button></div><div class="opts">';
+  const dots = (cols, cur) => cols.map(c => '<button class="dot' + (c === cur ? " on" : "") + '" style="--c:' + c + '" data-c="' + c + '"></button>').join("");
+  const wds = (ws, cur) => ws.map(w => '<button class="wd' + (w === cur ? " on" : "") + '" data-w="' + w + '"><i style="width:' + (3 + w * 2.2) + "px;height:" + (3 + w * 2.2) + 'px"></i></button>').join("");
+  const fingerBtn = settings.penSeen ? '<button class="txt" data-f="1">指：' + (settings.penOnly ? "スクロール" : "書く") + "</button>" : "";
+  if (t === "pen") h += dots(["#1f2937", "#2563eb", "#16a34a", "#e5484d"], penColor) + '<span class="sep"></span>' + wds([1, 2, 4], penWidth) + fingerBtn;
+  else if (t === "marker") h += dots(["#fde047", "#86efac", "#93c5fd", "#f9a8d4"], markerColor) + fingerBtn;
+  else if (t === "temp") h += dots(["#e5484d", "#2563eb", "#1f2937", "#16a34a"], tempColor) + '<span class="sep"></span>' + wds([1, 2, 3, 5, 8], tempWidth) +
+    '<input type="range" min="20" max="100" step="10" value="' + Math.round(tempAlpha * 100) + '" title="濃さ"><button class="txt" data-clr="1">すべて消す</button>' + fingerBtn;
+  else if (t === "eraser") h += '<span class="tip">なぞった所の線を消します（一時ペンの線も）</span>' + fingerBtn;
+  P.innerHTML = h + "</div>";
+  P.querySelector(".grip").onclick = () => { settings.palMin = !settings.palMin; saveSettings(); drawPalette(); };
+  P.querySelector(".cur").onclick = () => { settings.palMin = false; saveSettings(); drawPalette(); };
+  P.querySelectorAll("[data-t]").forEach(b => b.onclick = () => setTool(b.dataset.t));
+  P.querySelector("[data-u]").onclick = undoLast;
+  P.querySelectorAll("[data-c]").forEach(b => b.onclick = () => { const c = b.dataset.c; if (t === "pen") penColor = c; else if (t === "marker") markerColor = c; else tempColor = c; drawPalette(); });
+  P.querySelectorAll("[data-w]").forEach(b => b.onclick = () => { if (t === "temp") tempWidth = +b.dataset.w; else penWidth = +b.dataset.w; drawPalette(); });
+  const rg = P.querySelector("input[type=range]"); if (rg) rg.oninput = () => { tempAlpha = +rg.value / 100; };
+  const clr = P.querySelector("[data-clr]"); if (clr) clr.onclick = clearTemp;
+  const f = P.querySelector("[data-f]"); if (f) f.onclick = () => { settings.penOnly = !settings.penOnly; saveSettings(); if ($("penOnlyChk")) $("penOnlyChk").checked = settings.penOnly; drawPalette(); };
 }
 function endSession(say) {
   const n = sess ? sess.done : 0; sess = null; openMask = null; hideBar(); drawMasks(); drawToolopts();
@@ -1652,6 +1925,16 @@ async function syncAnki() {
       for (const m of masks.filter(m => m.anki && m.anki.dirty)) {
         await anki("updateNoteFields", { note: { id: m.anki.noteId, fields: { "メモ": esc(m.memo) } } }); m.anki.dirty = false; n.upd++;
       }
+      // 2b) masks moved / resized in the app -> new card pictures
+      for (const m of masks.filter(m => m.anki && m.anki.noteId && m.anki.img)) {
+        if (!docPdf) docPdf = await openPdf(await getFile(doc.id));
+        say("カードの画像を更新中… " + doc.name + " p." + m.page);
+        const img = await cardImages(doc, docPdf, m), v = Date.now().toString(36);
+        const qn = "prn_" + m.id + "_q_" + v + ".jpg", an = "prn_" + m.id + "_a_" + v + ".jpg";
+        await anki("storeMediaFile", { filename: qn, data: img.q }); await anki("storeMediaFile", { filename: an, data: img.a });
+        await anki("updateNoteFields", { note: { id: m.anki.noteId, fields: { "問題": '<img src="' + qn + '">', "答え": '<img src="' + an + '">', "答えの文字": esc(m.text) } } });
+        m.anki.img = false; n.upd++;
+      }
       // 3) app ○△× -> Anki reviews (last answer per card per sync)
       const answers = masks.filter(m => m.anki && m.anki.answers && m.anki.answers.length)
         .map(m => ({ cardId: m.anki.cardId, ease: m.anki.answers[m.anki.answers.length - 1].g }));
@@ -1877,7 +2160,7 @@ document.addEventListener("keydown", e => {
 let rz; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { if (pdf) render(); }, 250); });
 document.addEventListener("visibilitychange", () => { if (document.hidden) saveCurrent(); });
 // tap empty page area in study mode closes the answer bar
-$("viewer").addEventListener("click", e => { if (mode === "study" && openMask && !e.target.closest(".mask")) { openMask = null; hideBar(); drawMasks(); } });
+$("viewer").addEventListener("click", e => { if (mode === "study" && (openMask || selMask) && !e.target.closest(".mask,.gpop,.selbox")) { hideBar(); unselect(); } });
 
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(() => {});
 dbReady().then(showShelf).catch(e => showError("端末の保存場所（IndexedDB）を開けませんでした。プライベートブラウズでは使えません", e));
